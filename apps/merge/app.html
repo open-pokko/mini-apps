@@ -226,6 +226,7 @@ function draw(merged = [], added = -1) {
   find("undo").hidden = !before;
   const over = isOver();
   find("over").hidden = !over;
+  if (over) find("retry").focus(); // Enter starts again
   find("again").hidden = over;
   find("end").textContent = say("Plus aucun coup possible", "No move left");
   const record = game.score === best && best > 0;
