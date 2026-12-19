@@ -107,7 +107,7 @@ export type Catalog = { format: "pokapp-catalog"; version: 1; issued: number; ex
 export const CATEGORIES = ["health", "focus", "home", "money", "learning", "games", "tools"];
 const isHash = (value: unknown) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 // Toujours un fichier à côté du catalogue : jamais une autre adresse, ni un dossier au-dessus.
-const isFile = (value: unknown, end: string) => typeof value === "string" && /^[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9.-]*)?$/.test(value) && value.endsWith(end) && !value.includes("..");
+const isFile = (value: unknown, end: string) => typeof value === "string" && /^(?:[a-z0-9][a-z0-9-]*\/)?[a-z0-9][a-z0-9.-]*$/.test(value) && value.endsWith(end) && !value.includes("..");
 const isWhen = (value: unknown) => Number.isSafeInteger(value) && (value as number) > 0;
 const isChanges = (value: unknown) => value === undefined || isText(value, 0, 400);
 
@@ -149,7 +149,7 @@ const RULES: [string, "block" | "warn", RegExp][] = [
   ["blob", "block", /[A-Za-z0-9+/=_-]{400}/],
   ["minified", "block", /^(?!.{0,200}\bd=").{800}/m],
   ["password", "block", /type\s*=\s*["'`]?password|["'`]password["'`]|autocomplete\s*=\s*["'`]?(?:cc-|current-|new-|one-time|username)|\b(?:mots? de passe|passwords?|passcode|code pin|pin code|cvv|cvc|iban|num[ée]ro de carte|card number|carte bancaire|credit card|cl[ée]s? (?:d['’]api|secr[èe]te|priv[ée]e)|api keys?|private key|secret key|seed phrase)\b/i],
-  ["login", "block", /\bsession expir|\b(?:se (?:re)?connecter|(?:re)?connecte[- ]toi|connectez[- ]vous|identifiants?|sign[- ]?in|log[- ]?in|logged out|credentials?)\b/i],
+  ["login", "block", /\bsession (?:a |has )?expir|\b(?:se (?:re)?connecter|(?:re)?connecte[- ]toi|connectez[- ]vous|identifiants?|sign[- ]?in|log[- ]?in|logged out|credentials?)\b/i],
   ["brand", "warn", /\b(?:open-?pokko|google|microsoft|facebook|instagram|whatsapp|paypal|netflix|amazon|discord|tiktok|spotify)\b/i],
   ["clear", "warn", /localStorage\s*\.\s*clear\s*\(/],
 ];
