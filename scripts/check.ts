@@ -1,5 +1,5 @@
 // npm run check [app…]            everything a pull request must pass
-// npm run shoot [app…]            the same, then takes the two screenshots
+// npm run shoot [app…]            the same, then takes the four screenshots
 //   --root <dir>     the folder that holds apps/ (a pull request, in CI)
 //   --base <dir>     what it is compared with: versions must go up, and nothing else may change with an app
 //   --static         without opening the apps in a browser

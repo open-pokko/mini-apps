@@ -17,4 +17,4 @@ if (lacks.includes("app.json")) writeFileSync(card, readFileSync(card, "utf8").r
 console.log(`apps/${id} is ready. From the template, for you to change: ${lacks.join(", ")}.
 
   npm run try ${id}      opens it, and follows your changes
-  npm run shoot ${id}    checks it and takes the two screenshots`);
+  npm run shoot ${id}    checks it and takes the four screenshots`);

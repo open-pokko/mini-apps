@@ -23,6 +23,24 @@
     },
     "moved": {}
   },
+  "fr": {
+    "Avocados": "Avocats",
+    "Tomatoes": "Tomates",
+    "Lemons": "Citrons",
+    "Sourdough bread": "Pain au levain",
+    "Oat milk": "Lait d’avoine",
+    "Eggs": "Œufs",
+    "Parmesan cheese": "Parmesan",
+    "Pasta": "Pâtes",
+    "Olive oil": "Huile d’olive",
+    "Coffee": "Café",
+    "Sparkling water": "Eau gazeuse",
+    "bananas": "bananes",
+    "butter": "beurre",
+    "rice": "riz",
+    "dish soap": "liquide vaisselle",
+    "dark chocolate": "chocolat noir"
+  },
   "try": [
     [
       "type",

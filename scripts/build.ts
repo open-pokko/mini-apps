@@ -59,7 +59,7 @@ const apps: Entry[] = folders
       ...write(`files/${id}-${card.version}`, ".pokapp", bytes),
       bytes: bytes.length,
       reviewed: reviewed[id] === digest(html),
-      shots: SHOTS.map((shot) => write(`shots/${id}-${shot}`, ".png", folder.shots[shot]!)),
+      shots: SHOTS.map((shot) => ({ ...write(`shots/${id}-${shot}`, ".png", folder.shots[shot]!), lang: shot.endsWith("-fr") ? "fr" : "en" })),
     };
   });
 

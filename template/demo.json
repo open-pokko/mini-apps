@@ -3,6 +3,10 @@
   "data": {
     "notes": ["Water the plants", "Call the dentist"]
   },
+  "fr": {
+    "Water the plants": "Arroser les plantes",
+    "Call the dentist": "Appeler le dentiste"
+  },
   "try": [
     ["type", "#text", "Buy a cake"],
     ["press", "Enter"]

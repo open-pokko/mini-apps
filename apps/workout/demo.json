@@ -110,6 +110,11 @@
       }
     ]
   },
+  "fr": {
+    "Bench press": "Développé couché",
+    "Deadlift": "Soulevé de terre",
+    "Pull-ups": "Tractions"
+  },
   "try": [
     [
       "click",

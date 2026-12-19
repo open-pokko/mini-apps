@@ -4,7 +4,7 @@ import http from "node:http";
 import path from "node:path";
 import { chromium, type Browser, type BrowserContext, type Frame, type Page } from "playwright-core";
 import { CAGE_HEADERS } from "../shared/cage-headers.mjs";
-import { type Folder, PHONE, ROOT, safe, SHOTS, valuesOf } from "./lib.ts";
+import { type Folder, PHONE, ROOT, safe, THEMES, valuesOf } from "./lib.ts";
 
 const HOST = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Check</title><style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style>
 <iframe title="App"></iframe><script type="module">
@@ -167,7 +167,7 @@ export async function visit(browser: Browser, url: string, folder: Folder): Prom
   const demo = valuesOf(folder.demo);
 
   await Promise.all([
-    ...SHOTS.map((theme) =>
+    ...THEMES.map((theme) =>
       at(`phone, ${theme}`, { viewport: PHONE, hasTouch: true, isMobile: true, colorScheme: theme }, async (open, page) => {
         const frame = await open(demo, "en");
         pictures[theme] = await page.screenshot();
@@ -177,13 +177,13 @@ export async function visit(browser: Browser, url: string, folder: Folder): Prom
         const saved = await page.evaluate(() => (window as any).values);
         const again = await open(saved, "en");
         if ((await again.evaluate(words)) !== before) say(`phone, ${theme}`, "the data does not come back the same after a reload");
-        const french = await open(demo, "fr");
+        const french = await open(valuesOf(folder.demo, "fr"), "fr");
         if ((await french.evaluate(words)) === before) say(`phone, ${theme}`, "the app says the same thing in French and in English (navigator.language)");
         await check(`phone, ${theme}, French`, french);
         pictures[`${theme}-fr`] = await page.screenshot();
       }),
     ),
-    ...SHOTS.map((theme) =>
+    ...THEMES.map((theme) =>
       at(`small phone, empty, ${theme}`, { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, colorScheme: theme }, async (open, page) => {
         const frame = await open({}, "en");
         pictures[`empty-${theme}`] = await page.screenshot();

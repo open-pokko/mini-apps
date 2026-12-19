@@ -47,7 +47,7 @@ The scan catches the classic traps, not everything. That is why the cage exists.
 ## Layout
 
 ```
-apps/<id>/         one app: its card, its code, its icon, two screenshots. Everything is readable
+apps/<id>/         one app: its card, its code, its icon, four screenshots. Everything is readable
 template/          where a new app starts from
 shared/            the cage and the format, the same files as in Open-Pokko
 scripts/           create, try, check, build, sign, verify (Node only; a browser for the check)

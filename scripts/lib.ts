@@ -6,20 +6,26 @@ import { digest } from "../shared/pokapp-node.ts";
 import { appFault, CATEGORIES, glyphOf, isData, isId, lint, MAX_HTML, MAX_SHOT, type Finding, type PokApp } from "../shared/pokapp.ts";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
-export const SHOTS = ["light", "dark"] as const;
+export const THEMES = ["light", "dark"] as const;
+export const SHOTS = ["light", "dark", "light-fr", "dark-fr"] as const;
 // The screenshots are a phone, twice as sharp.
 export const PHONE = { width: 390, height: 780 };
 
 export type Said = { name: string; description: string; changes?: string };
 export type Card = { id: string; version: number; author: string; category: string; fr: Said; en: Said };
 // What the check does in the app. `data` fills it for the screenshots, as if it were `at`. Then, in the empty app, it plays `try`
-// like a person would, reloads, and must find `keeps` on the screen.
-export type Demo = { at: string; data: Record<string, unknown>; try: string[][]; keeps: string };
+// like a person would, reloads, and must find `keeps` on the screen. `fr` says each text of `data` in French.
+export type Demo = { at: string; data: Record<string, unknown>; fr?: Record<string, string>; try: string[][]; keeps: string };
 // localStorage only holds text: anything else in `data` is written as JSON, so that demo.json stays readable.
-export const valuesOf = (demo: Demo): Record<string, string> => Object.fromEntries(Object.entries(demo.data).map(([key, value]) => [key, typeof value === "string" ? value : JSON.stringify(value)]));
+export const valuesOf = ({ data, fr = {} }: Demo, lang = "en"): Record<string, string> => {
+  const words = new Map(lang === "fr" ? Object.entries(fr) : []);
+  const said = (value: unknown): unknown =>
+    typeof value === "string" ? (words.get(value) ?? value) : Array.isArray(value) ? value.map(said) : isObject(value) ? Object.fromEntries(Object.entries(value).map(([key, one]) => [words.get(key) ?? key, said(one)])) : value;
+  return Object.fromEntries(Object.entries(data).map(([key, value]) => [key, typeof value === "string" ? (said(value) as string) : JSON.stringify(said(value))]));
+};
 export type Folder = { id: string; card: Card; html: string; icon: string; demo: Demo; shots: Partial<Record<(typeof SHOTS)[number], Buffer>> };
 
-const FILES: Record<string, number> = { "app.json": 8_000, "app.html": MAX_HTML * 3, "icon.svg": 4_000, "demo.json": 300_000, "light.png": MAX_SHOT, "dark.png": MAX_SHOT };
+const FILES: Record<string, number> = { "app.json": 8_000, "app.html": MAX_HTML * 3, "icon.svg": 4_000, "demo.json": 300_000, ...Object.fromEntries(SHOTS.map((shot) => [`${shot}.png`, MAX_SHOT])) };
 
 // Any text from an app, safe to print in a terminal, a log or a Markdown table.
 export const safe = (text: unknown, max = 120) => String(text).replace(/[^\p{L}\p{N} .,:;!?'’"“”«»()/+=_#%&*-]/gu, "·").replace(/[#*_]/g, "\\$&").slice(0, max);
@@ -137,7 +143,7 @@ export function readApp(root: string, id: string): Read {
     }
   }
   const steps = demo.try;
-  if (only(demo, ["at", "data", "try", "keeps"]) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(demo.at) || !isObject(demo.data) || !isData(valuesOf(demo as Demo)) || typeof demo.keeps !== "string" || !demo.keeps.trim() || !Array.isArray(steps) || !steps.length || steps.length > 40 || !steps.every((s) => Array.isArray(s) && s.length >= 2 && s.length <= 3 && s.every((part) => typeof part === "string" && part.length <= 200) && ["click", "type", "press"].includes(s[0]))) faults.push("demo.json: expected at, data, try and keeps, as in template/demo.json");
+  if (only(demo, ["at", "data", "fr", "try", "keeps"]) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(demo.at) || !isObject(demo.data) || (demo.fr !== undefined && !isData(demo.fr)) || !isData(valuesOf(demo as Demo)) || typeof demo.keeps !== "string" || !demo.keeps.trim() || !Array.isArray(steps) || !steps.length || steps.length > 40 || !steps.every((s) => Array.isArray(s) && s.length >= 2 && s.length <= 3 && s.every((part) => typeof part === "string" && part.length <= 200) && ["click", "type", "press"].includes(s[0]))) faults.push("demo.json: expected at, data, try and keeps, as in template/demo.json");
 
   if (html.length > MAX_HTML) faults.push(`app.html is too long (${MAX_HTML.toLocaleString("en")} characters at most)`);
   for (const [what, rule] of Object.entries({ "start with <!doctype html>": /^<!doctype html>/i, "have a <title>": /<title>[^<]+<\/title>/i, 'have <meta name="viewport" content="width=device-width, initial-scale=1">': /<meta name="viewport" content="width=device-width, initial-scale=1[^"]*">/i, "handle prefers-color-scheme": /prefers-color-scheme/, 'have <meta name="color-scheme" content="light dark">': /<meta name="color-scheme" content="light dark">/i })) if (!rule.test(html)) faults.push(`app.html must ${what}`);

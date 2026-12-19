@@ -28,6 +28,12 @@
       { "at": 1797598800000, "minutes": 50, "task": "Thesis, chapter 3" }
     ]
   },
+  "fr": {
+    "Thesis, chapter 3": "Mémoire, chapitre 3",
+    "Thesis, chapter 2": "Mémoire, chapitre 2",
+    "Emails": "Mails",
+    "Guitar": "Guitare"
+  },
   "try": [
     [
       "type",

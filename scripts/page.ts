@@ -93,7 +93,7 @@ export function page(apps: Entry[], lang: Lang): string {
     const said = app.translations?.[lang] ?? app;
     return `
       <li class="card" id="${esc(app.id)}">
-        <div class="shot"><img src="${up}${esc(app.shots[1].file)}" width="390" height="780" alt="${esc(w.shot(said.name))}" loading="lazy" decoding="async"></div>
+        <div class="shot"><img src="${up}${esc(app.shots.filter((shot) => shot.lang === lang)[1].file)}" width="390" height="780" alt="${esc(w.shot(said.name))}" loading="lazy" decoding="async"></div>
         <div class="about">
           ${icon(app.icon, 52)}
           <div>
