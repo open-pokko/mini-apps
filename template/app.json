@@ -1,0 +1,14 @@
+{
+  "id": "my-app",
+  "version": 1,
+  "author": "your name or nickname",
+  "category": "tools",
+  "fr": {
+    "name": "Mon app",
+    "description": "Une petite liste de notes, à remplacer par ton idée."
+  },
+  "en": {
+    "name": "My app",
+    "description": "A small list of notes, to replace with your idea."
+  }
+}

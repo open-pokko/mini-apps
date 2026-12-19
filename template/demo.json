@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T18:30",
+  "data": {
+    "notes": ["Water the plants", "Call the dentist"]
+  },
+  "try": [
+    ["type", "#text", "Buy a cake"],
+    ["press", "Enter"]
+  ],
+  "keeps": "Buy a cake"
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { display: flex; flex-direction: column; height: 100dvh; background: #0B0B0D; color: #F4F4F5; font: 14px/1.4 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #ffffff1a; }
+  header strong { margin-right: auto; font-size: 16px; }
+  button { height: 36px; padding: 0 14px; border: 1px solid #ffffff24; border-radius: 99px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: #222227; }
+  ul { max-height: 30vh; overflow: auto; padding: 12px 16px; border-bottom: 1px solid #ffffff1a; background: #18181C; color: #FCA5A5; list-style: none; }
+  ul:empty { display: none; }
+  main { flex: 1; display: grid; place-items: center; min-height: 0; padding: 16px; }
+  iframe { width: 390px; height: min(780px, 100%); border: 1px solid #ffffff24; border-radius: 28px; background: #1A1A1C; }
+  .computer iframe { width: 100%; height: 100%; border-radius: 12px; }
+  p { color: #A1A1AA; }
+</style>
+<header>
+  <strong></strong>
+  <button id="size">Computer</button><button id="theme">Light</button><button id="lang">Français</button><button id="demo">Demo data</button><button id="empty">Empty</button>
+</header>
+<ul></ul>
+<main><iframe title="App"></iframe></main>
+<script type="module">
+import { openCage } from "/cage.js";
+const find = (id) => document.getElementById(id);
+const frame = document.querySelector("iframe");
+let app;
+let values = {};
+let dark = true;
+let lang = "en";
+let close;
+
+const complain = (faults) => document.querySelector("ul").replaceChildren(...faults.map((fault) => Object.assign(document.createElement("li"), { textContent: fault })));
+function show() {
+  close?.();
+  document.querySelector("strong").textContent = app.name;
+  find("theme").textContent = dark ? "Light" : "Dark";
+  find("lang").textContent = lang === "en" ? "Français" : "English";
+  find("size").textContent = document.body.className ? "Phone" : "Computer";
+  complain(app.faults);
+  // The same cage as Open-Pokko. What the app saves stays in this page.
+  close = openCage(frame, { html: app.html, focus: true, dark, lang, values: () => values, save: (changes) => { for (const [key, value] of Object.entries(changes)) value === null ? delete values[key] : (values[key] = value); }, stop: (why) => complain([why === "busy" ? "The app ran wild: it was stopped." : "The app tried to go to another page: it was stopped."]) });
+}
+find("size").onclick = () => { document.body.classList.toggle("computer"); show(); };
+find("theme").onclick = () => { dark = !dark; show(); };
+find("lang").onclick = () => { lang = lang === "en" ? "fr" : "en"; show(); };
+find("demo").onclick = () => { values = { ...app.demo }; show(); };
+find("empty").onclick = () => { values = {}; show(); };
+
+// Saved a file? The app opens again, with the data it had.
+for (;;) {
+  try {
+    const next = await (await fetch(`/app?since=${app?.stamp ?? ""}`)).json();
+    if (next.stamp !== app?.stamp) { app = next; show(); }
+  } catch {
+    await new Promise((done) => setTimeout(done, 1000));
+  }
+}
+</script>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "open-pokko-mini-apps",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "new": "node scripts/new.ts",
+    "try": "node scripts/try.ts",
+    "check": "node scripts/check.ts",
+    "shoot": "node scripts/check.ts --shoot",
+    "review": "node scripts/review.ts",
+    "build": "node scripts/build.ts",
+    "sign": "node scripts/sign.ts",
+    "verify": "node scripts/verify.ts",
+    "keygen": "node scripts/keygen.ts",
+    "shared": "node scripts/shared.ts",
+    "test": "node --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules
+dist
+build
+report
+*.secret
+*.pokapp
+.DS_Store
