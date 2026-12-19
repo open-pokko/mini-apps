@@ -98,7 +98,7 @@ export function page(apps: Entry[], lang: Lang): string {
           ${icon(app.icon, 52)}
           <div>
             <h3>${esc(said.name)}</h3>
-            <p class="by">${esc(w.categories[app.category as keyof typeof w.categories])} · ${w.by} ${esc(app.author || "?")}</p>
+            <p class="by">${esc(w.categories[app.category as keyof typeof w.categories])} · <span>${w.by} ${esc(app.author || "?")}</span></p>
           </div>
           ${app.reviewed ? `<span class="badge" title="${esc(w.reviewedWhy)}"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m3.5 8.5 3 3 6-7"/></svg>${w.reviewed}</span>` : ""}
         </div>
