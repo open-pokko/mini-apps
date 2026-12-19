@@ -4,7 +4,7 @@ First time here? [Being on our Discord is required](https://github.com/open-pokk
 
 You need [Node 24](https://nodejs.org) and Chrome.
 
-1. **Create.** `npm ci`, then `npm run new my-app`. Or, from your Pokko, *Propose to the catalogue* in the app's menu, and put the folder in `apps/`.
+1. **Create.** `npm ci`, then `npm run new my-app`. Or, from your Pokko, *Propose to the catalogue* in the app's menu: put the folder in `apps/`, and the same command with its name adds the files it lacks.
 2. **Write.** One file, `app.html`, with its style and its script inside. `npm run try my-app` opens it in the same cage as Open-Pokko, and opens it again each time you save.
 3. **Fill the card**, `app.json`: `name` and `description` in French (`fr`) and in English (`en`), `author`, and a `category`: `health`, `focus`, `home`, `money`, `learning`, `games` or `tools`.
 4. **Fill `demo.json`.** `data` is what the screenshots show, `at` the moment they are taken. `try` is what the check does in the empty app (`click`, `type`, `press`), and `keeps` the text that must still be there after a reload.

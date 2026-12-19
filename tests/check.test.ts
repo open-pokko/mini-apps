@@ -16,7 +16,7 @@ function repo() {
   made.push(root);
   const dir = path.join(root, "apps/notes");
   cpSync(path.join(ROOT, "template"), dir, { recursive: true });
-  edit(dir, "app.json", (text) => text.replace("my-app", "notes"));
+  edit(dir, "app.json", (text) => text.replace("my-app", "notes").replace("Mon app", "Mes notes").replace("My app", "My notes").replace("your name or nickname", "ana"));
   return { root, dir };
 }
 const edit = (dir: string, file: string, change: (text: string) => string) => writeFileSync(path.join(dir, file), change(readFileSync(path.join(dir, file), "utf8")));
@@ -28,7 +28,7 @@ const card = (dir: string, change: (card: any) => void) =>
   });
 const faults = (root: string) => readApp(root, "notes").faults.join("\n");
 
-test("the apps of this repository pass, and so does the template", () => {
+test("the apps of this repository pass, and so does the template once it has a name", () => {
   const { ids, faults: strays } = listApps(ROOT);
   assert.deepEqual(strays, []);
   for (const id of ids) assert.deepEqual(readApp(ROOT, id).faults, [], id);
@@ -83,6 +83,7 @@ test("a card must be complete, true, and in both languages", () => {
     [/fr is missing/, (c) => delete c.fr],
     [/en\.description/, (c) => (c.en.description = "Nice")],
     [/category/, (c) => (c.category = "crypto")],
+    [/still the ones of the template/, (c) => (c.author = "your name or nickname")],
     [/unknown field homepage/, (c) => (c.homepage = "https://x.example")],
     [/en\.changes must say/, (c) => (c.version = 2)],
     [/name is not valid/, (c) => (c.en.name = "<b>Notes</b>")],

@@ -121,6 +121,8 @@ export function readApp(root: string, id: string): Read {
   if (card.id !== id) faults.push("app.json: id must be the name of the folder");
   if (!CATEGORIES.includes(card.category)) faults.push(`app.json: category must be one of ${CATEGORIES.join(", ")}`);
   if (typeof card.author !== "string" || !card.author.trim()) faults.push("app.json: author is missing");
+  const blank = readJson(path.join(ROOT, "template/app.json"));
+  if ([card.author === blank.author, card.fr?.name === blank.fr.name, card.en?.name === blank.en.name].includes(true)) faults.push("app.json: author and name are still the ones of the template");
   for (const said of [card.author, card.fr?.name, card.en?.name]) if (/\p{Script=Latin}/u.test(said) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(said)) faults.push(`app.json: “${safe(said, 40)}” mixes letters that look alike, from two alphabets`);
   for (const lang of ["fr", "en"]) {
     const said = card[lang];
