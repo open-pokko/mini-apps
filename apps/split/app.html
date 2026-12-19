@@ -118,6 +118,9 @@ function transfers(group) {
 const money = (cents, group) => (cents / 100).toLocaleString(navigator.language, { style: "currency", currency: group.currency, currencyDisplay: "narrowSymbol" });
 const parse = (text) => Math.round(parseFloat(text.replace(/\s/g, "").replace(",", ".")) * 100) || 0;
 
+// « Week-end » stays on one line.
+const unbroken = (name) => name.replaceAll("-", "\u2011");
+
 // ── The screens ──
 const main = document.getElementById("main");
 // Text stays text: nothing typed here can become code.
@@ -142,7 +145,7 @@ function home() {
   const todo = transfers(group);
   show(
     el("div", { className: "top" },
-      el("div", {}, el("h1", {}, group.name), el("p", { className: "under" }, costs.length ? say(`${money(total, group)} dépensés ensemble`, `${money(total, group)} spent together`) : say("Note la première dépense, le reste se calcule.", "Write down the first cost, the rest works itself out."))),
+      el("div", {}, el("h1", {}, unbroken(group.name)), el("p", { className: "under" }, costs.length ? say(`${money(total, group)} dépensés ensemble`, `${money(total, group)} spent together`) : say("Note la première dépense, le reste se calcule.", "Write down the first cost, the rest works itself out."))),
       el("button", { className: "quiet", onclick: choose }, say("Groupes", "Groups"))),
     el("section", { className: "people" }, ...Object.entries(sums).map(([name, cents]) =>
       el("div", { className: "person" },

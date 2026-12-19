@@ -83,6 +83,9 @@ const look = () => {
   const seen = new Set<Element>();
   while (walk.nextNode()) {
     const el = walk.currentNode.parentElement!;
+    // A value that was never meant to be read.
+    const odd = /^(?:false|true|null)$|\b(?:undefined|NaN)\b|\[object \w+\]/.exec(walk.currentNode.textContent!.trim());
+    if (odd && !el.closest("script, style") && shown(el)) faults.push(`${name(el)} shows “${odd[0]}”`);
     if (seen.has(el) || !walk.currentNode.textContent!.trim() || el.closest("svg, script, style, :disabled, [aria-disabled=true]") || !shown(el)) continue;
     seen.add(el);
     const layers: number[][] = [];
@@ -203,6 +206,7 @@ export async function visit(browser: Browser, url: string, folder: Folder): Prom
           return say("using it", `could not ${act} ${target}`);
         }
         await frame.waitForTimeout(120);
+        await check("using it", frame);
       }
       pictures.used = await page.screenshot();
       await frame.waitForTimeout(400);

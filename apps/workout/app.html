@@ -256,7 +256,7 @@ function session(s) {
   const time = el("b", {});
   const rest = el("p", {}, time, say("depuis ta dernière série", "since your last set"));
   show(
-    el("div", { className: "top" }, el("div", {}, el("h1", {}, s.open ? say("C’est parti", "Let’s go") : day(s.at)), el("p", { className: "under" }, s.open ? say("Ajoute un exercice, puis note chaque série.", "Add an exercise, then log each set.") : say("Tu peux encore corriger.", "You can still fix it."))), !s.open && remove),
+    el("div", { className: "top" }, el("div", {}, el("h1", {}, s.open ? say("C’est parti", "Let’s go") : day(s.at)), el("p", { className: "under" }, s.open ? say("Ajoute un exercice, puis note chaque série.", "Add an exercise, then log each set.") : say("Tu peux encore corriger.", "You can still fix it."))), s.open ? "" : remove),
     moves,
     form,
     chips,
