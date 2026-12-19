@@ -109,6 +109,6 @@ jobs:
         with:
           name: github-pages
           path: made
-      - run: mkdir site && tar -xf made/artifact.tar -C site
+      - run: mkdir "$RUNNER_TEMP/site" && tar -xf made/artifact.tar -C "$RUNNER_TEMP/site"
       # The address every Open-Pokko reads. The cache of GitHub Pages can take ten minutes to turn over.
-      - run: node scripts/verify.ts https://open-pokko.github.io/mini-apps/ --against site --wait 900
+      - run: node scripts/verify.ts https://open-pokko.github.io/mini-apps/ --against "$RUNNER_TEMP/site" --wait 900
