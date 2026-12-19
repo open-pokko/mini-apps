@@ -7,10 +7,12 @@ on:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
-permissions:
-  issues: read
-  pull-requests: write
+permissions: {}
 
 jobs:
   gate:
+    # Reads who an issue is assigned to, and closes pull requests. It never downloads their code.
+    permissions:
+      issues: read
+      pull-requests: write
     uses: open-pokko/.github/.github/workflows/gate.yml@9a8e0a836a646e252d23744c29ffa1e3dc864606 # main, 2026-12
