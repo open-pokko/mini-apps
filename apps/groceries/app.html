@@ -98,13 +98,13 @@ const save = () => {
 };
 const key = (name) => name.toLowerCase();
 
-// “2 milk”, “milk x2”, “500 g flour”: the amount goes aside.
+// “2 milk”, “milk x2”, “500 g flour”, “flour 500 g”: the amount goes aside.
 function parse(text) {
   const clean = text.trim().replace(/\s+/g, " ");
   const unit = "kg|g|l|cl|ml|lb|lbs|oz|packs?|paquets?|bottles?|bouteilles?|boîtes?|cans?";
   const before = new RegExp(`^(\\d+(?:[.,]\\d+)?\\s?(?:(?:${unit})\\b)?)\\s+(?:de |d’|d'|of )?(.+)$`, "i").exec(clean);
-  const after = /^(.+?)\s*[x×]\s?(\d+)$/i.exec(clean);
-  const [name, count] = after ? [after[1], after[2]] : before ? [before[2], before[1].trim()] : [clean, ""];
+  const after = new RegExp(`^(.+?)(?:\\s*[x×]\\s?(\\d+)|\\s+(\\d+(?:[.,]\\d+)?\\s?(?:${unit})\\b))$`, "i").exec(clean);
+  const [name, count] = after ? [after[1], after[2] ?? after[3]] : before ? [before[2], before[1].trim()] : [clean, ""];
   return { name: name.charAt(0).toUpperCase() + name.slice(1), count };
 }
 const aisleOf = (name) => moved[key(name)] ?? Math.max(AISLES.findIndex((a) => a.match && a.match.test(name)), -1);
