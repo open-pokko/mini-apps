@@ -77,7 +77,7 @@ export function listApps(root: string): { ids: string[]; faults: string[] } {
   return { ids: ids.sort(), faults };
 }
 
-export type Read = { id: string; folder: Folder | null; faults: string[]; findings: Finding[] };
+export type Read = { id: string; author?: string; folder: Folder | null; faults: string[]; findings: Finding[] };
 
 export function readApp(root: string, id: string): Read {
   const faults: string[] = [];
@@ -121,6 +121,7 @@ export function readApp(root: string, id: string): Read {
   if (card.id !== id) faults.push("app.json: id must be the name of the folder");
   if (!CATEGORIES.includes(card.category)) faults.push(`app.json: category must be one of ${CATEGORIES.join(", ")}`);
   if (typeof card.author !== "string" || !card.author.trim()) faults.push("app.json: author is missing");
+  for (const said of [card.author, card.fr?.name, card.en?.name]) if (/\p{Script=Latin}/u.test(said) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(said)) faults.push(`app.json: “${safe(said, 40)}” mixes letters that look alike, from two alphabets`);
   for (const lang of ["fr", "en"]) {
     const said = card[lang];
     if (!isObject(said)) faults.push(`app.json: ${lang} is missing`);
@@ -161,7 +162,7 @@ export function readApp(root: string, id: string): Read {
     for (const found of lint(Object.values(flat(value)).join("\n"))) if (found.level === "block") findings.push({ ...found, excerpt: `${name}: ${found.excerpt}` });
   }
   for (const found of findings) if (found.level === "block") faults.push(`${WHY[found.code] ?? found.code}: ${safe(found.excerpt)}`);
-  return { id, folder: faults.length ? null : folder, faults, findings };
+  return { id, author: String(card.author), folder: faults.length ? null : folder, faults, findings };
 }
 
 const flat = (value: unknown): string[] => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(flat) : []);
@@ -173,6 +174,8 @@ export const WHY: Record<string, string> = {
   leave: "tries to open another page",
   code: "builds code out of text",
   escaped: "code written so that nobody can read it",
+  buried: "code hidden where nobody scrolls: far to the right, or after empty pages",
+  lookalike: "a word that mixes two alphabets which look alike",
   blob: "a long unreadable block",
   minified: "minified code (a line of 800 characters or more)",
   password: "mentions a password, a key or a bank card",
@@ -208,19 +211,34 @@ export function versionFaults(base: string, { folder }: Read): string[] {
   return a !== b && folder.card.version === before.card.version ? [`app.json: the app changed, so version must go up to ${before.card.version + 1}`] : [];
 }
 
-// ── What a pull request touches ── Files are compared, links are never followed.
-function files(dir: string, under = ""): Map<string, string> {
+// What the person who reviews must not miss, between `base` and `root`: an app that goes away, changes hands, or signs as us.
+export function notices(base: string, root: string): string[] {
+  const authors = (dir: string) => new Map(listApps(dir).ids.map((id) => [id, readApp(dir, id).author ?? ""]));
+  const [before, after] = [authors(base), authors(root)];
+  const gone = [...before.keys()].filter((id) => !after.has(id)).map((id) => `apps/${id} disappears from the catalogue`);
+  return gone.concat(
+    [...after].filter(([id, author]) => before.get(id) !== author).flatMap(([id, author]) => {
+      const was = before.get(id);
+      const ours = /pokko/i.test(author);
+      if (was === undefined) return ours ? [`apps/${id} is new, and signs as Open-Pokko`] : [];
+      return [`apps/${id}: the author changes, from ${safe(was, 40)} to ${safe(author, 40)}${ours ? ", and signs as Open-Pokko" : ""}`];
+    }),
+  );
+}
+
+// ── What a pull request touches ── Files are compared, links are never followed. `ours`: what npm and our scripts leave behind.
+function files(dir: string, ours: string[], under = ""): Map<string, string> {
   const found = new Map<string, string>();
   for (const entry of readdirSync(path.join(dir, under), { withFileTypes: true })) {
     const name = path.posix.join(under, entry.name);
-    if (!under && [".git", "node_modules", "dist", "build", "report"].includes(entry.name)) continue;
-    if (entry.isDirectory()) for (const [file, seal] of files(dir, name)) found.set(file, seal);
+    if (!under && [".git", ...ours].includes(entry.name)) continue;
+    if (entry.isDirectory()) for (const [file, seal] of files(dir, ours, name)) found.set(file, seal);
     else found.set(name, entry.isFile() ? digest(readFileSync(path.join(dir, name))) : "not a file");
   }
   return found;
 }
 export function changes(base: string, root: string): string[] {
-  const [before, after] = [files(base), files(root)];
+  const [before, after] = [files(base, ["node_modules", "dist", "build", "report"]), files(root, [])];
   return [...new Set([...before.keys(), ...after.keys()])].filter((name) => before.get(name) !== after.get(name)).sort();
 }
 

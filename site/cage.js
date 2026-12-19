@@ -23,12 +23,14 @@ export function openCage(frame, { html, values = () => ({}), save = () => {}, st
     close();
     stop(why);
   };
-  // Too many messages: the app is running wild, or trying to freeze the page.
+  // Too many messages, or too heavy (the browser unpacks them here, when `data` is read): the app is running wild, or trying to freeze the page.
   const read = (event) => {
     const now = Date.now();
-    heard = [...heard.filter((at) => now - at < 1000), now];
-    if (heard.length > 60) return void halt("busy");
-    return event.data;
+    const start = performance.now();
+    const { data } = event;
+    heard = [...heard.filter((m) => now - m.at < 1000), { at: now, took: performance.now() - start }];
+    if (heard.length <= 60 && heard.reduce((ms, m) => ms + m.took, 0) < 300) return data;
+    halt("busy");
   };
   const listen = (event) => {
     if (event.source !== frame.contentWindow || event.origin !== "null" || read(event) !== "ready") return;

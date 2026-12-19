@@ -7,7 +7,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { openBrowser, serveCage, visit } from "./browser.ts";
-import { args, changes, listApps, pngFault, readApp, ROOT, safe, SHOTS, stop, versionFaults, WHY, type Read } from "./lib.ts";
+import { args, changes, listApps, notices, pngFault, readApp, ROOT, safe, SHOTS, stop, versionFaults, WHY, type Read } from "./lib.ts";
 
 const { options, rest } = args();
 const root = path.resolve(options.root ?? ROOT);
@@ -65,6 +65,7 @@ if (!options.shoot) for (const { folder, faults } of reads.values()) for (const 
 // ── What it found, for the author and for the person who reviews ──
 const lines = ["# Mini-apps check", ""];
 for (const fault of strays) lines.push(`- ❌ ${fault}`);
+if (base) for (const notice of notices(base, root)) lines.push(`- 👀 ${notice}`);
 for (const { id, folder, faults, findings } of reads.values()) {
   const warns = findings.filter((f) => f.level === "warn");
   lines.push(`## ${faults.length ? "❌" : "✅"} ${id}`, "");

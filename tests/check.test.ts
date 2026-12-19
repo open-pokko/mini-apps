@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writ
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { changes, listApps, readApp, ROOT, safe, versionFaults } from "../scripts/lib.ts";
+import { changes, listApps, notices, readApp, ROOT, safe, versionFaults } from "../scripts/lib.ts";
 
 const made: string[] = [];
 after(() => made.forEach((dir) => rmSync(dir, { recursive: true })));
@@ -86,6 +86,8 @@ test("a card must be complete, true, and in both languages", () => {
     [/unknown field homepage/, (c) => (c.homepage = "https://x.example")],
     [/en\.changes must say/, (c) => (c.version = 2)],
     [/name is not valid/, (c) => (c.en.name = "<b>Notes</b>")],
+    [/letters that look alike/, (c) => (c.en.name = "Nоtes")], // the « о » is Cyrillic
+    [/letters that look alike/, (c) => (c.author = "Open-Pοkko")], // the « ο » is Greek
     [/release is not valid/, (c) => (c.version = "1; rm -rf /")],
   ];
   for (const [expected, change] of wrong) {
@@ -129,4 +131,29 @@ test("a change goes up one version, and an app comes alone", () => {
   const { status, stdout } = spawnSync(process.execPath, [path.join(ROOT, "scripts/check.ts"), "--static", "--root", next.root, "--base", base.root, "--out", path.join(next.root, "report")], { encoding: "utf8" });
   assert.equal(status, 1);
   assert.match(stdout, /make two pull requests.*workflows\/x\.yml/);
+});
+
+test("nothing slips in next to an app, not even where nobody looks", () => {
+  const [base, next] = [repo(), repo()];
+  // What npm ci leaves in our own copy does not count.
+  for (const [dir, name] of [[base.root, "ours"], [next.root, "theirs"]]) {
+    mkdirSync(path.join(dir, "node_modules"));
+    writeFileSync(path.join(dir, "node_modules", `${name}.js`), "x");
+  }
+  writeFileSync(path.join(next.root, "dist"), "x");
+  assert.deepEqual(changes(base.root, next.root), ["dist", "node_modules/theirs.js"]);
+});
+
+test("the reviewer is told who signs, and what disappears", () => {
+  const [base, next] = [repo(), repo()];
+  const told = () => notices(base.root, next.root);
+  assert.deepEqual(told(), []);
+  card(next.dir, (c) => (c.author = "someone else"));
+  assert.match(told().join(), /apps\/notes: the author changes, from .* to someone else/);
+  card(next.dir, (c) => (c.author = "The Open Pokko team"));
+  assert.match(told().join(), /signs as Open-Pokko/);
+  cpSync(next.dir, path.join(next.root, "apps/other"), { recursive: true });
+  card(path.join(next.root, "apps/other"), (c) => (c.id = "other"));
+  rmSync(next.dir, { recursive: true });
+  assert.match(told().join(), /apps\/notes disappears.*apps\/other is new, and signs as Open-Pokko/s);
 });
