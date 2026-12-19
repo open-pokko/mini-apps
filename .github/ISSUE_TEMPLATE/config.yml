@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: An app looks dangerous
+    url: https://github.com/open-pokko/.github/blob/main/SECURITY.md
+    about: It tricks people, or gets out of its cage. Tell us privately, never in an issue.
+  - name: A question
+    url: https://github.com/open-pokko/open-pokko/discussions/categories/q-a
+    about: Ask it in the discussions.

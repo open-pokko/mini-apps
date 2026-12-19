@@ -1,0 +1,114 @@
+# main only: check everything again, build, sign, publish, then download what is online and check that too.
+# Each job can do one thing. The one that holds the key never runs an app and installs nothing; the one that can publish runs no code of ours.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  # The signature is good for 90 days: a fresh one every week.
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check
+    if: github.repository == 'open-pokko/mini-apps' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Open each app in a browser, with no network
+        run: >
+          sudo unshare --net sh -c
+          'ip link set lo up && exec sudo -u "$1" env CI=true PATH="$2" HOME="$3" node scripts/check.ts'
+          sh "$USER" "$PATH" "$HOME"
+
+  build:
+    name: Build and sign
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # Holds the key, and only opens for main.
+    environment: signing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      # Running an old workflow again would sign old apps with today's date.
+      - name: Make sure this is the latest main
+        run: |
+          latest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then echo "::error::main has moved on: let the newer run publish."; exit 1; fi
+      - name: Build twice, and get the same files
+        run: |
+          now=$(date +%s%3N)
+          node scripts/build.ts --issued "$now"
+          node scripts/build.ts --issued "$now" --out "$RUNNER_TEMP/again" --catalog "$RUNNER_TEMP/again.json"
+          diff -r dist "$RUNNER_TEMP/again"
+          cmp build/catalog.json "$RUNNER_TEMP/again.json"
+      - name: Sign
+        env:
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+          CATALOG_SIGNING_KEY_NEXT: ${{ secrets.CATALOG_SIGNING_KEY_NEXT }}
+        run: node scripts/sign.ts
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    name: Put online
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    name: Check what is online
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: made
+      - run: mkdir site && tar -xf made/artifact.tar -C site
+      # The address every Open-Pokko reads. The cache of GitHub Pages can take ten minutes to turn over.
+      - run: node scripts/verify.ts https://open-pokko.github.io/mini-apps/ --against site --wait 900

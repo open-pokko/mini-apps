@@ -1,0 +1,66 @@
+# Every pull request. Its code is hostile until someone has read it: no secret here, read-only rights, and a machine thrown away after.
+# Never pull_request_target. A pull request can rewrite this very file: publish.yml checks everything again before signing.
+name: Check
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apps:
+    name: Apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pr
+          fetch-depth: 2
+          persist-credentials: false
+      # The pull request brings the apps. The scripts that judge them are the ones of main.
+      - name: Take the scripts of main
+        run: git -C pr worktree add --detach "$GITHUB_WORKSPACE/main" HEAD^1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: main/.node-version
+      - run: npm ci --ignore-scripts
+        working-directory: main
+      - name: Check, and open each app in a browser, with no network
+        working-directory: main
+        run: >
+          sudo unshare --net sh -c
+          'ip link set lo up && exec sudo -u "$1" env CI=true PATH="$2" HOME="$3" node scripts/check.ts --root ../pr --base . --out ../report'
+          sh "$USER" "$PATH" "$HOME"
+      - name: Show what it found
+        if: always()
+        run: if [ -f report/summary.md ]; then cat report/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pictures
+          path: report
+          if-no-files-found: ignore
+          retention-days: 30
+
+  tools:
+    name: Tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci --ignore-scripts
+      - run: npm test

@@ -1,0 +1,23 @@
+name: Something is wrong with an app
+description: It breaks, it loses data, it cannot be read or used.
+labels: [bug]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: Which app, and which version?
+      placeholder: Groceries, version 2
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: The steps to see it, and a screenshot if it shows. Nothing personal in it, please.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: On what?
+      placeholder: iPhone, Safari

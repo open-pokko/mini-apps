@@ -1,0 +1,26 @@
+name: Propose an app
+description: Tell us what you would like to make, before you send it.
+labels: [app]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: What does it do?
+      description: One sentence. An app does one thing.
+      placeholder: Tracks the plants you water, and tells you which one is thirsty.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you use it?
+      description: What you see when you open it for the first time, then on the tenth day. A drawing or a screenshot is welcome.
+    validations:
+      required: true
+  - type: checkboxes
+    id: discord
+    attributes:
+      label: Before you send code
+      options:
+        - label: I introduced myself on [Discord](https://discord.gg/SmmC2MztSM). It is required for a first contribution.
+          required: true
