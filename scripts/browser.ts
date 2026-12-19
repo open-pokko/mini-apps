@@ -43,8 +43,12 @@ export async function serveCage(more: Record<string, (since: string) => Served |
   return { url: `http://127.0.0.1:${(server.address() as { port: number }).port}/`, close: () => server.close() };
 }
 
+// The screen's density goes to Chrome itself, the same as in newContext below: Chrome 159 applies a density given
+// only by newContext twice in a frame of another process, and the app then sees half of its width.
+const DENSITY = 2;
+
 // In CI, the machine is thrown away and has no network: Chrome's own sandbox does not start there. On yours, it stays on.
-export const openBrowser = (): Promise<Browser> => chromium.launch({ channel: "chrome", executablePath: process.env.CHROME, headless: true, chromiumSandbox: !process.env.CI });
+export const openBrowser = (): Promise<Browser> => chromium.launch({ channel: "chrome", executablePath: process.env.CHROME, headless: true, chromiumSandbox: !process.env.CI, args: [`--force-device-scale-factor=${DENSITY}`] });
 
 // ── Runs inside the app ──
 
@@ -121,7 +125,7 @@ export async function visit(browser: Browser, url: string, folder: Folder): Prom
   const say = (where: string, text: string) => faults.push(`${where}: ${safe(text, 200)}`);
 
   const at = async (where: string, options: Parameters<Browser["newContext"]>[0], run: (open: (data: Record<string, string>, lang: string) => Promise<Frame>, page: Page) => Promise<void>) => {
-    const context: BrowserContext = await browser.newContext({ deviceScaleFactor: 2, timezoneId: "Europe/Paris", reducedMotion: "reduce", serviceWorkers: "block", ...options });
+    const context: BrowserContext = await browser.newContext({ deviceScaleFactor: DENSITY, timezoneId: "Europe/Paris", reducedMotion: "reduce", serviceWorkers: "block", ...options });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(`${folder.demo.at}:00+01:00`));
     // Nothing exists outside: no request may leave, and trying is already a fault.
@@ -190,7 +194,7 @@ export async function visit(browser: Browser, url: string, folder: Folder): Prom
         await check(`small phone, empty, ${theme}`, frame);
       }),
     ),
-    at("computer", { viewport: { width: 1280, height: 800 }, colorScheme: "dark", deviceScaleFactor: 1 }, async (open, page) => {
+    at("computer", { viewport: { width: 1280, height: 800 }, colorScheme: "dark" }, async (open, page) => {
       const frame = await open(demo, "en");
       pictures.computer = await page.screenshot();
       await check("computer", frame);
