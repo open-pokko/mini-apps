@@ -225,7 +225,7 @@ export function notices(base: string, root: string): string[] {
   const [before, after] = [authors(base), authors(root)];
   const gone = [...before.keys()].filter((id) => !after.has(id)).map((id) => `apps/${id} disappears from the catalogue`);
   return gone.concat(
-    [...after].filter(([id, author]) => before.get(id) !== author).flatMap(([id, author]) => {
+    [...after].filter(([id, author]) => author && before.get(id) !== author).flatMap(([id, author]) => {
       const was = before.get(id);
       const ours = /pokko/i.test(author);
       if (was === undefined) return ours ? [`apps/${id} is new, and signs as Open-Pokko`] : [];
