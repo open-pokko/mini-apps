@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Workout</title>
+<style>
+  :root { --page: #FFFFFF; --card: #F4F4F5; --line: #E4E4E7; --ink: #0A0A0A; --soft: #5F5F68; --accent: #F97316; --dark: #0B0B0D; }
+  @media (prefers-color-scheme: dark) { :root { --page: #1A1A1C; --card: #26262A; --line: #3A3A40; --ink: #F4F4F5; --soft: #A1A1AA; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.45 Geist, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 96px; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  h1 { font-size: 32px; line-height: 1.05; letter-spacing: -0.04em; text-wrap: balance; }
+  h2 { margin: 32px 0 10px; font-size: 15px; font-weight: 600; color: var(--soft); }
+  .under { margin-top: 6px; color: var(--soft); }
+  .top { display: flex; align-items: flex-start; gap: 12px; }
+  .top > div { flex: 1; min-width: 0; }
+  .quiet { flex: none; height: 40px; padding: 0 14px; border-radius: 99px; background: var(--card); font-weight: 600; font-size: 14px; }
+  .main { width: 100%; height: 56px; margin-top: 20px; border-radius: 18px; background: var(--accent); color: var(--dark); font-size: 17px; font-weight: 650; transition: transform .15s; }
+  .main:active { transform: scale(.98); }
+
+  /* The last eight weeks, one column each. */
+  .weeks { display: flex; align-items: flex-end; gap: 6px; height: 96px; margin-top: 24px; }
+  .weeks div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; height: 100%; }
+  .weeks i { display: block; height: 16px; border-radius: 6px; background: var(--card); }
+  .weeks i.on { background: var(--accent); }
+  .weeks span { font-size: 12px; text-align: center; color: var(--soft); }
+
+  .list { display: grid; gap: 8px; padding: 0; list-style: none; }
+  .row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 12px 16px; border-radius: 18px; background: var(--card); text-align: left; }
+  .row > span:first-child { flex: 1; min-width: 0; }
+  .row b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .row small { display: block; font-size: 14px; color: var(--soft); }
+  .row svg { flex: none; width: 92px; height: 36px; overflow: visible; }
+  .curve { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+  /* An exercise during a session. */
+  .move { margin-top: 12px; padding: 16px; border-radius: 22px; background: var(--card); }
+  .move header { display: flex; align-items: center; gap: 8px; }
+  .move h3 { flex: 1; font-size: 18px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .move p { margin: 2px 0 12px; font-size: 14px; color: var(--soft); }
+  .set { display: grid; grid-template-columns: 22px 1fr 1fr 40px; align-items: center; gap: 8px; padding: 4px 0; }
+  .set > span { font-size: 14px; font-weight: 600; color: var(--soft); text-align: center; }
+  .dial { display: flex; align-items: center; height: 48px; border-radius: 14px; background: var(--page); }
+  .dial button { flex: none; width: 34px; height: 48px; font-size: 20px; color: var(--soft); }
+  .dial input { flex: 1; width: 100%; min-width: 0; height: 48px; border: 0; background: none; text-align: center; font-weight: 650; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .head { font-size: 13px; color: var(--soft); text-align: center; padding: 0; }
+  .icon { width: 40px; height: 40px; border-radius: 12px; color: var(--soft); font-size: 15px; }
+  .icon:hover { color: var(--ink); }
+  .more { width: 100%; height: 44px; margin-top: 8px; border-radius: 14px; border: 1.5px dashed var(--line); font-weight: 600; font-size: 15px; }
+
+  form { display: flex; gap: 8px; margin-top: 16px; }
+  form input { flex: 1; min-width: 0; height: 52px; padding: 0 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--page); }
+  form button { height: 52px; padding: 0 20px; border-radius: 16px; background: var(--ink); color: var(--page); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chips button { height: 40px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--line); font-size: 15px; font-weight: 500; }
+  .chips button:hover { border-color: var(--soft); }
+
+  .bar { position: fixed; inset: auto 0 0; display: flex; align-items: center; gap: 12px; padding: 12px max(16px, calc(50% - 264px)); background: var(--page); border-top: 1px solid var(--line); }
+  .bar p { flex: 1; font-size: 14px; color: var(--soft); }
+  .bar b { display: block; font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .bar .main { width: auto; height: 48px; margin: 0; padding: 0 28px; }
+
+  .chart { width: 100%; height: 190px; margin-top: 16px; overflow: visible; }
+  .chart line { stroke: var(--line); }
+  .chart text { font-size: 12px; fill: var(--soft); font-variant-numeric: tabular-nums; }
+  .chart circle { fill: var(--accent); stroke: var(--page); stroke-width: 3; }
+  .move, .row { animation: rise .25s both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="main"></main>
+
+<script>
+const french = navigator.language.startsWith("fr");
+const say = (fr, en) => (french ? fr : en);
+document.documentElement.lang = say("fr", "en");
+
+// ── What we keep ──
+// sessions: [{ at, open, moves: [{ name, sets: [[weight, reps], …] }] }], the oldest first. `open`: still going on.
+const sessions = JSON.parse(localStorage.getItem("sessions") ?? "[]");
+let unit = localStorage.getItem("unit") ?? say("kg", "lb");
+const save = () => localStorage.setItem("sessions", JSON.stringify(sessions));
+
+const COMMON = french
+  ? ["Squat", "Développé couché", "Soulevé de terre", "Tractions", "Rowing", "Développé militaire", "Fentes", "Curl biceps"]
+  : ["Squat", "Bench press", "Deadlift", "Pull-ups", "Row", "Overhead press", "Lunges", "Biceps curl"];
+
+// ── Small tools ──
+const DAY = 86_400_000;
+const number = (n) => n.toLocaleString(navigator.language, { maximumFractionDigits: 1 });
+const day = (at) => new Date(at).toLocaleDateString(navigator.language, { weekday: "long", day: "numeric", month: "long" });
+const monday = (at) => {
+  const date = new Date(at);
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  return date.getTime();
+};
+// An element, its properties, and what goes inside. Text stays text: nothing typed here can become code.
+function el(tag, props = {}, ...inside) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) key in node ? (node[key] = value) : node.setAttribute(key, value);
+  node.append(...inside.filter((part) => part !== null && part !== undefined));
+  return node;
+}
+function svg(tag, props = {}, ...inside) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(props)) node.setAttribute(key, value);
+  node.append(...inside);
+  return node;
+}
+
+// ── What the numbers say ──
+// The strength behind a set: what you could probably lift once (Epley). Without a weight, the number of reps.
+const strength = ([weight, reps]) => (weight ? weight * (1 + reps / 30) : reps);
+const best = (sets) => sets.reduce((top, set) => (strength(set) > strength(top) ? set : top), sets[0]);
+const told = ([weight, reps]) => (weight ? `${number(weight)} ${unit} × ${reps}` : `${reps} ${say("reps", "reps")}`);
+// Every time an exercise was done, the oldest first.
+const past = (name, before = null) =>
+  sessions.filter((s) => s !== before && !s.open).flatMap((s) => s.moves.filter((m) => m.name === name && m.sets.length).map((m) => ({ at: s.at, sets: m.sets })));
+const names = () => [...new Set(sessions.toReversed().flatMap((s) => s.moves.map((m) => m.name)))];
+
+// ── The screens ──
+const main = document.getElementById("main");
+let clock = 0;
+function show(...parts) {
+  clearInterval(clock);
+  main.replaceChildren(...parts.filter(Boolean));
+  scrollTo(0, 0);
+}
+
+function home() {
+  const open = sessions.find((s) => s.open);
+  const done = sessions.filter((s) => !s.open);
+  const week = done.filter((s) => s.at >= monday(Date.now())).length;
+  const title = !done.length ? say("Prêt pour ta première séance ?", "Ready for your first session?") : week ? say(`${week} séance${week > 1 ? "s" : ""} cette semaine`, `${week} session${week > 1 ? "s" : ""} this week`) : say("Une nouvelle semaine commence", "A fresh week starts");
+  const units = el("button", { className: "quiet", ariaLabel: say(`Unité : ${unit}. Changer`, `Unit: ${unit}. Change`), onclick: convert }, unit);
+  const start = el("button", { className: "main", id: "start", onclick: () => session(open ?? begin()) }, open ? say("Reprendre la séance", "Back to the session") : say("Commencer une séance", "Start a session"));
+  const lifts = names().filter((name) => past(name).length);
+  show(
+    el("div", { className: "top" }, el("div", {}, el("h1", {}, title), el("p", { className: "under" }, done.length ? say(`La dernière : ${day(done.at(-1).at)}`, `Last one: ${day(done.at(-1).at)}`) : say("Note tes séries pendant que tu récupères. La prochaine fois, tu sauras quoi battre.", "Log your sets while you rest. Next time, you’ll know what to beat."))), units),
+    start,
+    weeks(done),
+    lifts.length > 0 && el("h2", {}, say("Tes progrès", "Your progress")),
+    lifts.length > 0 && el("ul", { className: "list" }, ...lifts.map((name) => el("li", {}, lift(name)))),
+    done.length > 0 && el("h2", {}, say("Séances passées", "Past sessions")),
+    done.length > 0 && el("ul", { className: "list" }, ...done.slice(-20).reverse().map((s) => el("li", {}, el("button", { className: "row", onclick: () => session(s) }, el("span", {}, el("b", {}, day(s.at)), el("small", {}, s.moves.map((m) => m.name).join(", ") || say("Vide", "Empty"))))))),
+  );
+}
+
+// From kilos to pounds and back, to the nearest half: the weights change with the unit.
+function convert() {
+  const rate = unit === "kg" ? 2.20462 : 1 / 2.20462;
+  for (const move of sessions.flatMap((s) => s.moves)) move.sets = move.sets.map(([weight, reps]) => [Math.round(weight * rate * 2) / 2, reps]);
+  unit = unit === "kg" ? "lb" : "kg";
+  localStorage.setItem("unit", unit);
+  save();
+  home();
+}
+
+function weeks(done) {
+  const now = monday(Date.now());
+  const columns = Array.from({ length: 8 }, (_, i) => {
+    const from = monday(now - (7 - i) * 7 * DAY + DAY / 2);
+    return { from, count: done.filter((s) => monday(s.at) === from).length };
+  });
+  const label = (from) => new Date(from).toLocaleDateString(navigator.language, { day: "numeric", month: "numeric" });
+  return el(
+    "div",
+    { className: "weeks", role: "img", ariaLabel: say("Séances par semaine : ", "Sessions per week: ") + columns.map((c) => c.count).join(", ") },
+    ...columns.map(({ from, count }) => el("div", {}, ...Array.from({ length: 4 }, (_, i) => el("i", { className: 4 - i <= count ? "on" : "" })), el("span", {}, label(from)))),
+  );
+}
+
+// One exercise on the home screen: its best set last time, and its curve.
+function lift(name) {
+  const times = past(name);
+  const points = times.slice(-8).map((t) => strength(best(t.sets)));
+  return el("button", { className: "row", onclick: () => progress(name) }, el("span", {}, el("b", {}, name), el("small", {}, told(best(times.at(-1).sets)))), points.length > 1 ? curve(points) : "");
+}
+const path = (points, width, height) => {
+  const [low, high] = [Math.min(...points), Math.max(...points)];
+  return points.map((p, i) => [(i * width) / (points.length - 1), high === low ? height / 2 : height - ((p - low) / (high - low)) * height]);
+};
+const curve = (points) => svg("svg", { viewBox: "0 0 92 36", "aria-hidden": "true" }, svg("path", { class: "curve", d: `M${path(points, 92, 32).map(([x, y]) => `${x} ${y + 2}`).join("L")}` }));
+
+function progress(name) {
+  const times = past(name);
+  const points = times.slice(-12).map((t) => ({ at: t.at, value: strength(best(t.sets)), set: best(t.sets) }));
+  const [width, height] = [520, 190];
+  const chart = svg("svg", { class: "chart", viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": points.map((p) => told(p.set)).join(", ") });
+  const spots = points.length > 1 ? path(points.map((p) => p.value), width - 20, 120).map(([x, y]) => [x + 10, y + 30]) : [[width / 2, 90]];
+  for (const y of [30, 90, 150]) chart.append(svg("line", { x1: 0, x2: width, y1: y, y2: y }));
+  if (spots.length > 1) chart.append(svg("path", { class: "curve", d: `M${spots.map((s) => s.join(" ")).join("L")}` }));
+  spots.forEach(([x, y], i) => {
+    chart.append(svg("circle", { cx: x, cy: y, r: 7 }));
+    if (i === 0 || i === spots.length - 1) {
+      const at = svg("text", { x: Math.min(Math.max(x, 24), width - 24), y: 180, "text-anchor": "middle" });
+      at.textContent = new Date(points[i].at).toLocaleDateString(navigator.language, { day: "numeric", month: "short" });
+      chart.append(at);
+    }
+  });
+  const record = best(times.flatMap((t) => t.sets));
+  show(
+    el("div", { className: "top" }, el("div", {}, el("h1", {}, name), el("p", { className: "under" }, say(`Ton record : ${told(record)}`, `Your best: ${told(record)}`))), el("button", { className: "quiet", onclick: home }, say("Retour", "Back"))),
+    chart,
+    el("h2", {}, say("Chaque fois", "Every time")),
+    el("ul", { className: "list" }, ...times.toReversed().map((t) => el("li", { className: "row" }, el("span", {}, el("b", {}, day(t.at)), el("small", {}, t.sets.map(told).join(" · ")))))),
+  );
+}
+
+// ── A session ──
+function begin() {
+  const s = { at: Date.now(), open: true, moves: [] };
+  sessions.push(s);
+  return s;
+}
+
+function session(s) {
+  const moves = el("div", {});
+  const name = el("input", { id: "name", maxLength: 40, autocomplete: "off", placeholder: say("Un exercice", "An exercise"), ariaLabel: say("Un exercice", "An exercise") });
+  const chips = el("div", { className: "chips" });
+  const form = el("form", { onsubmit: (event) => (event.preventDefault(), add(name.value.trim())) }, name, el("button", { id: "add" }, say("Ajouter", "Add")));
+
+  const draw = () => {
+    moves.replaceChildren(...s.moves.map((move) => exercise(s, move, draw)));
+    const used = s.moves.map((m) => m.name);
+    chips.replaceChildren(...[...new Set([...names(), ...COMMON])].filter((n) => !used.includes(n)).slice(0, 8).map((n) => el("button", { type: "button", onclick: () => add(n) }, n)));
+  };
+  const add = (wanted) => {
+    if (!wanted || s.moves.some((m) => m.name === wanted)) return;
+    // It starts where the last time ended.
+    const last = past(wanted, s).at(-1);
+    s.moves.push({ name: wanted, sets: [last ? [...last.sets[0]] : [say(20, 45), 10]] });
+    name.value = "";
+    save();
+    draw();
+    moves.lastChild.scrollIntoView({ block: "center" });
+  };
+  const finish = () => {
+    delete s.open;
+    s.moves = s.moves.filter((m) => m.sets.length);
+    if (!s.moves.length) sessions.splice(sessions.indexOf(s), 1);
+    save();
+    home();
+  };
+  const remove = el("button", { className: "quiet", onclick: () => confirm(say("Supprimer cette séance ?", "Delete this session?")) && (sessions.splice(sessions.indexOf(s), 1), save(), home()) }, say("Supprimer", "Delete"));
+  const time = el("b", {});
+  const rest = el("p", {}, time, say("depuis ta dernière série", "since your last set"));
+  show(
+    el("div", { className: "top" }, el("div", {}, el("h1", {}, s.open ? say("C’est parti", "Let’s go") : day(s.at)), el("p", { className: "under" }, s.open ? say("Ajoute un exercice, puis note chaque série.", "Add an exercise, then log each set.") : say("Tu peux encore corriger.", "You can still fix it."))), !s.open && remove),
+    moves,
+    form,
+    chips,
+    el("div", { className: "bar" }, s.open ? rest : el("p", {}), el("button", { className: "main", id: "finish", onclick: finish }, say("Terminer", "Done"))),
+  );
+  draw();
+  const tick = () => {
+    const seconds = Math.max(0, Math.round((Date.now() - (s.rest ?? s.at)) / 1000));
+    time.textContent = seconds > 3600 ? "–" : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  };
+  tick();
+  if (s.open) clock = setInterval(tick, 1000);
+}
+
+function exercise(s, move, draw) {
+  const last = past(move.name, s).at(-1);
+  const dial = (i, at, step, label) => {
+    const field = el("input", { inputMode: "decimal", value: move.sets[i][at], ariaLabel: label });
+    const write = (value) => {
+      move.sets[i][at] = Math.min(9999, Math.max(0, Math.round(value * 100) / 100 || 0));
+      field.value = move.sets[i][at];
+      save();
+    };
+    field.onfocus = () => field.select();
+    field.onchange = () => write(parseFloat(field.value.replace(",", ".")));
+    return el("div", { className: "dial" }, el("button", { ariaLabel: `${label} −`, onclick: () => write(move.sets[i][at] - step) }, "−"), field, el("button", { ariaLabel: `${label} +`, onclick: () => write(move.sets[i][at] + step) }, "+"));
+  };
+  const rows = move.sets.map((_, i) =>
+    el(
+      "div",
+      { className: "set" },
+      el("span", {}, i + 1),
+      dial(i, 0, 2.5, say(`Poids, série ${i + 1}`, `Weight, set ${i + 1}`)),
+      dial(i, 1, 1, say(`Répétitions, série ${i + 1}`, `Reps, set ${i + 1}`)),
+      el("button", { className: "icon", ariaLabel: say(`Enlever la série ${i + 1}`, `Remove set ${i + 1}`), onclick: () => (move.sets.splice(i, 1), move.sets.length || s.moves.splice(s.moves.indexOf(move), 1), save(), draw()) }, "✕"),
+    ),
+  );
+  return el(
+    "section",
+    { className: "move" },
+    el("header", {}, el("h3", {}, move.name)),
+    el("p", {}, last ? say(`La dernière fois : ${last.sets.map(told).join(" · ")}`, `Last time: ${last.sets.map(told).join(" · ")}`) : say("Une première : note ce que tu fais, ce sera ta base.", "First time: log what you do, it’s your starting point.")),
+    el("div", { className: "set head" }, el("span", {}), el("span", {}, unit), el("span", {}, say("reps", "reps")), el("span", {})),
+    ...rows,
+    el("button", { className: "more", onclick: () => ((s.rest = Date.now()), move.sets.push([...move.sets.at(-1)]), save(), draw()) }, say("Série suivante", "Next set")),
+  );
+}
+
+const going = sessions.find((s) => s.open);
+going ? session(going) : home();
+</script>
+</body>
+</html>

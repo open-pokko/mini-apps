@@ -1,0 +1,14 @@
+{
+  "id": "groceries",
+  "version": 1,
+  "author": "Open-Pokko",
+  "category": "home",
+  "fr": {
+    "name": "Courses",
+    "description": "Écris ce qu’il te faut comme ça vient : la liste se range toute seule par rayon, et garde sous la main ce que tu achètes souvent."
+  },
+  "en": {
+    "name": "Groceries",
+    "description": "Write what you need as it comes: the list sorts itself by aisle, and keeps what you buy often within reach."
+  }
+}

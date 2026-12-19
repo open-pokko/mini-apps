@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-18T16:12",
+  "data": {
+    "task": "Thesis, chapter 3",
+    "minutes": 25,
+    "timer": {
+      "rest": false,
+      "length": 1500000,
+      "left": 1500000,
+      "until": 1797607762000
+    },
+    "done": [
+      { "at": 1797066000000, "minutes": 50, "task": "Thesis, chapter 2" },
+      { "at": 1797080400000, "minutes": 25, "task": "Emails" },
+      { "at": 1797170400000, "minutes": 25, "task": "Guitar" },
+      { "at": 1797235200000, "minutes": 50, "task": "Thesis, chapter 2" },
+      { "at": 1797242400000, "minutes": 50, "task": "Thesis, chapter 2" },
+      { "at": 1797256800000, "minutes": 45, "task": "Budget" },
+      { "at": 1797321600000, "minutes": 45, "task": "Thesis, chapter 2" },
+      { "at": 1797339600000, "minutes": 25, "task": "Emails" },
+      { "at": 1797411600000, "minutes": 50, "task": "Thesis, chapter 2" },
+      { "at": 1797426000000, "minutes": 50, "task": "Thesis, chapter 3" },
+      { "at": 1797433200000, "minutes": 60, "task": "Thesis, chapter 3" },
+      { "at": 1797494400000, "minutes": 25, "task": "Emails" },
+      { "at": 1797498000000, "minutes": 50, "task": "Thesis, chapter 3" },
+      { "at": 1797580800000, "minutes": 50, "task": "Thesis, chapter 3" },
+      { "at": 1797588000000, "minutes": 25, "task": "Emails" },
+      { "at": 1797598800000, "minutes": 50, "task": "Thesis, chapter 3" }
+    ]
+  },
+  "try": [
+    [
+      "type",
+      "#task",
+      "Write the report"
+    ],
+    [
+      "click",
+      "#go"
+    ]
+  ],
+  "keeps": "Working"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "focus",
+  "version": 1,
+  "author": "Open-Pokko",
+  "category": "focus",
+  "fr": {
+    "name": "Concentration",
+    "description": "Un minuteur calme pour travailler par blocs : il compte même l’app fermée, propose la pause, et montre ta semaine."
+  },
+  "en": {
+    "name": "Focus",
+    "description": "A calm timer to work in blocks: it keeps counting when the app is closed, suggests the break, and shows your week."
+  }
+}

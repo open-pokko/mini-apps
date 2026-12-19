@@ -1,0 +1,14 @@
+{
+  "id": "merge",
+  "version": 1,
+  "author": "Open-Pokko",
+  "category": "games",
+  "fr": {
+    "name": "Fusion",
+    "description": "Fais glisser les Poks : deux pareils n’en font plus qu’un, plus grand. Onze à découvrir, du caillou à l’étoile."
+  },
+  "en": {
+    "name": "Merge",
+    "description": "Slide the Poks: two of a kind become one, only bigger. Eleven to discover, from the pebble to the star."
+  }
+}

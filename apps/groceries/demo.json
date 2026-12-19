@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-18T17:40",
+  "data": {
+    "items": [
+      { "name": "Avocados", "count": "2", "done": false },
+      { "name": "Tomatoes", "count": "", "done": false },
+      { "name": "Lemons", "count": "3", "done": false },
+      { "name": "Sourdough bread", "count": "", "done": false },
+      { "name": "Oat milk", "count": "2", "done": false },
+      { "name": "Eggs", "count": "12", "done": false },
+      { "name": "Parmesan cheese", "count": "", "done": false },
+      { "name": "Pasta", "count": "500 g", "done": false },
+      { "name": "Olive oil", "count": "", "done": false },
+      { "name": "Coffee", "count": "", "done": true },
+      { "name": "Sparkling water", "count": "6", "done": true }
+    ],
+    "often": {
+      "bananas": 9,
+      "butter": 7,
+      "rice": 6,
+      "dish soap": 4,
+      "dark chocolate": 4
+    },
+    "moved": {}
+  },
+  "try": [
+    [
+      "type",
+      "#text",
+      "2 milk, bread, 500 g flour"
+    ],
+    [
+      "click",
+      "#add"
+    ]
+  ],
+  "keeps": "Flour"
+}

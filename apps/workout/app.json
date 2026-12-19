@@ -1,0 +1,14 @@
+{
+  "id": "workout",
+  "version": 1,
+  "author": "Open-Pokko",
+  "category": "health",
+  "fr": {
+    "name": "Séances",
+    "description": "Note tes séries de musculation en deux gestes, avec ce que tu as fait la dernière fois sous les yeux, et regarde tes progrès monter."
+  },
+  "en": {
+    "name": "Workout",
+    "description": "Log your lifting sets in two taps, with what you did last time right there, and watch your progress climb."
+  }
+}

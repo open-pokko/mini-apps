@@ -1,0 +1,14 @@
+{
+  "id": "split",
+  "version": 1,
+  "author": "Open-Pokko",
+  "category": "money",
+  "fr": {
+    "name": "Partage",
+    "description": "Les dépenses d’un voyage ou d’une coloc, partagées entre vous : qui a payé quoi, et le moins de virements possible pour être quittes."
+  },
+  "en": {
+    "name": "Split",
+    "description": "Shared costs for a trip or a flat: who paid what, and the fewest transfers it takes to be even."
+  }
+}

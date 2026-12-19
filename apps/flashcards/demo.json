@@ -1,0 +1,75 @@
+{
+  "at": "2026-12-18T18:30",
+  "data": {
+    "decks": [
+      {
+        "name": "Spanish, chapter 4",
+        "cards": [
+          { "q": "the kitchen", "a": "la cocina", "step": 1, "due": 1797548400000 },
+          { "q": "the window", "a": "la ventana", "step": 0, "due": 1797548400000 },
+          { "q": "to borrow", "a": "pedir prestado", "step": 0, "due": 1797462000000 },
+          { "q": "yesterday", "a": "ayer", "step": 2, "due": 1797548400000 },
+          { "q": "the bridge", "a": "el puente", "step": 1, "due": 1797548400000 },
+          { "q": "to forget", "a": "olvidar", "step": 3, "due": 1797721200000 },
+          { "q": "the spoon", "a": "la cuchara", "step": 3, "due": 1797807600000 },
+          { "q": "cheap", "a": "barato", "step": 4, "due": 1797980400000 },
+          { "q": "the neighbour", "a": "el vecino", "step": 4, "due": 1798326000000 },
+          { "q": "to laugh", "a": "reír", "step": 5, "due": 1798585200000 }
+        ]
+      },
+      {
+        "name": "Biology",
+        "cards": [
+          { "q": "What makes a cell’s energy?", "a": "The mitochondria", "step": 2, "due": 1797548400000 },
+          { "q": "What carries oxygen in blood?", "a": "Haemoglobin", "step": 1, "due": 1797462000000 },
+          { "q": "How many chromosomes do humans have?", "a": "46", "step": 0, "due": 1797548400000 },
+          { "q": "What do plants release at night?", "a": "Carbon dioxide", "step": 2, "due": 1797634800000 },
+          { "q": "Where is bile made?", "a": "In the liver", "step": 3, "due": 1797894000000 },
+          { "q": "What is the largest organ?", "a": "The skin", "step": 4, "due": 1798066800000 }
+        ]
+      },
+      {
+        "name": "Dates to know",
+        "cards": [
+          { "q": "Fall of the Berlin Wall", "a": "1989", "step": 3, "due": 1797807600000 },
+          { "q": "First steps on the Moon", "a": "1969", "step": 4, "due": 1798326000000 },
+          { "q": "French Revolution begins", "a": "1789", "step": 5, "due": 1798758000000 },
+          { "q": "Printing press in Europe", "a": "around 1450", "step": 5, "due": 1799276400000 }
+        ]
+      }
+    ]
+  },
+  "try": [
+    [
+      "click",
+      "#new"
+    ],
+    [
+      "type",
+      "#name",
+      "Norwegian"
+    ],
+    [
+      "type",
+      "#cards",
+      "hello = hei\nthank you = takk"
+    ],
+    [
+      "click",
+      "#save"
+    ],
+    [
+      "click",
+      "#study"
+    ],
+    [
+      "click",
+      "#card"
+    ],
+    [
+      "click",
+      "#right"
+    ]
+  ],
+  "keeps": "Norwegian"
+}

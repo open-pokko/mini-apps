@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Merge</title>
+<style>
+  :root { --page: #FFFFFF; --card: #F4F4F5; --line: #E4E4E7; --ink: #0A0A0A; --soft: #5F5F68; --accent: #EAB308; --dark: #0B0B0D; }
+  @media (prefers-color-scheme: dark) { :root { --page: #1A1A1C; --card: #26262A; --line: #3A3A40; --ink: #F4F4F5; --soft: #A1A1AA; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.45 Geist, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  main { max-width: max(300px, min(460px, 100vh - 250px)); margin: 0 auto; padding: 20px 16px 32px; }
+  button { height: 48px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--card); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .main { background: var(--accent); color: var(--dark); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  #score { font-size: 48px; line-height: 1; font-weight: 650; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  #best { color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .buttons { display: flex; gap: 8px; }
+
+  /* The board. Each Pok is placed by its column (--x) and its row (--y): changing them is what makes it slide. */
+  #board { position: relative; aspect-ratio: 1; margin-top: 20px; padding: 8px; border-radius: 26px; background: var(--card); touch-action: none; user-select: none; cursor: grab; }
+  #holes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 100%; }
+  #holes i { border-radius: 20px; background: var(--page); opacity: .55; }
+  #poks { position: absolute; inset: 8px; }
+  .pok { position: absolute; width: calc((100% - 24px) / 4); height: calc((100% - 24px) / 4); transform: translate(calc(var(--x) * (100% + 8px)), calc(var(--y) * (100% + 8px))); transition: transform .12s ease-out; }
+  .pok div { display: grid; place-items: center; height: 100%; border-radius: 20px; background: color-mix(in srgb, var(--color) 20%, var(--page)); }
+  .pok.new div { animation: grow .16s ease-out; }
+  .pok.merged div { animation: pop .2s ease-out; }
+  @keyframes grow { from { transform: scale(0); } }
+  @keyframes pop { 50% { transform: scale(1.14); } }
+  #over { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border-radius: 26px; background: color-mix(in srgb, var(--page) 88%, transparent); text-align: center; cursor: default; }
+  #over h2 { font-size: 28px; line-height: 1.1; letter-spacing: -0.03em; }
+
+  #hint { margin-top: 16px; color: var(--soft); font-size: 15px; text-align: center; }
+  #album { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin-top: 12px; }
+  #album svg { width: 100%; }
+  #album .unknown path { fill: var(--line); }
+  #album .unknown ellipse { display: none; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><div id="score"></div><div id="best"></div></div>
+    <div class="buttons"><button id="undo"></button><button class="main" id="again"></button></div>
+  </header>
+  <div id="board" role="img">
+    <div id="holes"></div>
+    <div id="poks"></div>
+    <div id="over" hidden><h2 id="end"></h2><button class="main" id="retry"></button></div>
+  </div>
+  <p id="hint" role="status"></p>
+  <div id="album" role="img"></div>
+</main>
+
+<script>
+const french = navigator.language.startsWith("fr");
+const say = (fr, en) => (french ? fr : en);
+document.documentElement.lang = say("fr", "en");
+const find = (id) => document.getElementById(id);
+
+// ── The eleven Poks, smallest first ── A name, a colour, where the eyes look, and the shape in a 40 × 40 box.
+const POKS = [
+  [say("caillou", "pebble"), "#FACC15", 24.2, 20.2, "M20 9c10 0 17 6.2 17 14.3S29.6 36.5 20 36.5 3 31.3 3 23.3 10 9 20 9zM20.6 9.4c-.5-3.3 1.4-5.8 5-6.3.2 3.4-1.7 5.8-5 6.3z"],
+  [say("rond", "circle"), "#FB923C", 24.4, 18.6, "M20 6a15 15 0 1 1 0 30 15 15 0 1 1 0-30z"],
+  [say("goutte", "drop"), "#38BDF8", 23.6, 23.4, "M20 3.5c5 7 15 13 15 21.5a15 15 0 0 1-30 0C5 16.5 15 10.5 20 3.5z"],
+  ["onigiri", "#F472B6", 22.6, 25, "M16.6 10.6Q20 4.5 23.5 10.6L33.6 28.4Q37 34.5 30 34.5L10 34.5Q3 34.5 6.5 28.4Z"],
+  [say("haricot", "bean"), "#4ADE80", 24.4, 19.6, "M13.5 7.5c4.5 0 6.4 2.8 10 2.8 7 0 12.5 4.8 12.5 12.7 0 8-7.3 13.5-16 13.5S4 31 4 21.5C4 13.4 8 7.5 13.5 7.5z"],
+  [say("nuage", "cloud"), "#60A5FA", 23.4, 24, "M10.5 34a7.2 7.2 0 0 1-2-14.1A9.6 9.6 0 0 1 20 10.2a9.4 9.4 0 0 1 12.4 8.8A7.6 7.6 0 0 1 30 34z"],
+  [say("cœur", "heart"), "#EF4444", 23.6, 17.6, "M20 36C9.5 29 3.5 23 3.5 15.5c0-5.2 3.9-9 8.7-9 3.4 0 6 1.9 7.8 4.8 1.8-2.9 4.4-4.8 7.8-4.8 4.8 0 8.7 3.8 8.7 9C36.5 23 30.5 29 20 36z"],
+  [say("dôme", "dome"), "#A78BFA", 24.6, 18.6, "M5 33V21a15 15 0 0 1 30 0v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"],
+  [say("hexagone", "hexagon"), "#F97316", 24.2, 19, "M16.5 6.5Q20 4.5 23.5 6.5L30.8 10.8Q34.3 12.8 34.3 16.8L34.3 25.3Q34.3 29.3 30.8 31.3L23.5 35.5Q20 37.5 16.5 35.5L9.2 31.3Q5.7 29.3 5.7 25.3L5.7 16.8Q5.7 12.8 9.2 10.8Z"],
+  [say("feuille", "leaf"), "#10B981", 20.2, 22.6, "M5.5 35C5 19.5 14.5 6.5 35 5c.9 20-11.2 30.6-29.5 30z"],
+  [say("étoile", "star"), "#EAB308", 21.6, 22, "M18.8 6.3Q20 4 21.2 6.3L24.4 12Q25.6 14.3 28.1 14.8L34.6 16Q37.1 16.4 35.3 18.3L30.8 23.1Q29 24.9 29.4 27.5L30.2 34Q30.6 36.6 28.2 35.4L22.4 32.6Q20 31.5 17.7 32.6L11.8 35.4Q9.4 36.6 9.8 34L10.6 27.5Q11 24.9 9.2 23.1L4.7 18.3Q2.9 16.4 5.4 16L11.9 14.8Q14.4 14.3 15.7 12Z"],
+];
+const STAR = POKS.length;
+
+// Level 1 is the pebble. The higher the level, the more room the Pok takes.
+function drawPok(level, size) {
+  const [, color, x, y, shape] = POKS[level - 1];
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 40 40");
+  svg.style.width = size;
+  const add = (tag, attributes) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+    svg.append(el);
+  };
+  add("path", { d: shape, fill: color });
+  for (const side of [-3.6, 3.6]) add("ellipse", { cx: x + side, cy: y, rx: 1.8, ry: 2.7, fill: "#0B0B0D" });
+  return svg;
+}
+
+// ── What we keep ──
+// game: { cells, score }, where cells are 16 levels, row by row, 0 for a hole. before: the game one move ago. met: the highest Pok seen.
+const read = (key, or) => JSON.parse(localStorage.getItem(key) ?? "null") ?? or;
+let game = read("game", null) ?? deal();
+let before = read("before", null);
+let best = read("best", 0);
+let met = read("met", 1);
+function keep() {
+  best = Math.max(best, game.score);
+  met = Math.max(met, ...game.cells);
+  for (const [key, value] of Object.entries({ game, before, best, met })) localStorage.setItem(key, JSON.stringify(value));
+}
+
+// ── The rules ── Nothing here touches the screen.
+// The four cells of each line, starting from the side the Poks slide to.
+const FOUR = [0, 1, 2, 3];
+const LINES = {
+  left: FOUR.map((row) => FOUR.map((i) => row * 4 + i)),
+  right: FOUR.map((row) => FOUR.map((i) => row * 4 + 3 - i)),
+  up: FOUR.map((column) => FOUR.map((i) => i * 4 + column)),
+  down: FOUR.map((column) => FOUR.map((i) => (3 - i) * 4 + column)),
+};
+
+// A new Pok in a random hole: a pebble, or a circle one time in ten. Returns where.
+function addPok(cells) {
+  const holes = cells.flatMap((level, cell) => (level ? [] : cell));
+  const cell = holes[Math.floor(Math.random() * holes.length)];
+  cells[cell] = Math.random() < 0.9 ? 1 : 2;
+  return cell;
+}
+function deal() {
+  const cells = Array(16).fill(0);
+  addPok(cells);
+  addPok(cells);
+  return { cells, score: 0 };
+}
+
+function slide(cells, side) {
+  const next = Array(16).fill(0);
+  const moves = []; // [from, to]
+  const merged = [];
+  let gained = 0;
+  for (const line of LINES[side]) {
+    let at = 0; // the next free place of the line
+    for (const from of line) {
+      const level = cells[from];
+      if (!level) continue;
+      const last = line[at - 1];
+      // Two of a kind meet, once per move. Two stars stay as they are: nothing is bigger than a star.
+      if (at && next[last] === level && level < STAR && !merged.includes(last)) {
+        next[last] = level + 1;
+        merged.push(last);
+        gained += 2 ** (level + 1);
+        moves.push([from, last]);
+      } else {
+        next[line[at]] = level;
+        moves.push([from, line[at++]]);
+      }
+    }
+  }
+  return { next, moves, merged, gained, moved: moves.some(([from, to]) => from !== to) };
+}
+const isOver = () => Object.keys(LINES).every((side) => !slide(game.cells, side).moved);
+
+// ── Playing ──
+let finish = null; // what is left to draw once the Poks have slid
+let timer;
+function settle() {
+  clearTimeout(timer);
+  finish?.();
+  finish = null;
+}
+
+function play(side) {
+  settle();
+  const { next, moves, merged, gained, moved } = slide(game.cells, side);
+  if (!moved) return;
+  const poks = Object.fromEntries([...find("poks").children].map((el) => [el.dataset.cell, el]));
+  for (const [from, to] of moves) place(poks[from], to);
+  before = game;
+  game = { cells: next, score: game.score + gained };
+  const added = addPok(next);
+  keep();
+  finish = () => draw(merged, added);
+  timer = setTimeout(settle, 120);
+}
+
+function undo() {
+  settle();
+  [game, before] = [before, null];
+  keep();
+  draw();
+}
+// A new game can be undone too: one tap too many loses nothing.
+function restart() {
+  settle();
+  [before, game] = [game, deal()];
+  keep();
+  draw();
+}
+
+// ── The screen ──
+const number = (n) => n.toLocaleString(navigator.language);
+const place = (el, cell) => {
+  el.style.setProperty("--x", cell % 4);
+  el.style.setProperty("--y", Math.floor(cell / 4));
+};
+
+function draw(merged = [], added = -1) {
+  find("poks").replaceChildren(
+    ...game.cells.flatMap((level, cell) => {
+      if (!level) return [];
+      const pok = document.createElement("div");
+      const tile = document.createElement("div");
+      pok.className = `pok ${merged.includes(cell) ? "merged" : ""} ${cell === added ? "new" : ""}`;
+      pok.dataset.cell = cell;
+      tile.style.setProperty("--color", POKS[level - 1][1]);
+      tile.append(drawPok(level, `${56 + level * 3}%`));
+      pok.append(tile);
+      place(pok, cell);
+      return pok;
+    }),
+  );
+  const rows = FOUR.map((row) => game.cells.slice(row * 4, row * 4 + 4).map((level) => (level ? POKS[level - 1][0] : say("vide", "empty"))).join(", "));
+  find("board").ariaLabel = `${say("Plateau", "Board")}. ${rows.join(". ")}.`;
+  find("score").textContent = number(game.score);
+  find("best").textContent = `${say("Record", "Best")} ${number(best)}`;
+  find("undo").hidden = !before;
+  const over = isOver();
+  find("over").hidden = !over;
+  find("again").hidden = over;
+  find("end").textContent = say("Plus aucun coup possible", "No move left");
+  const record = game.score === best && best > 0;
+  find("hint").textContent = over
+    ? record ? say("C’est ton nouveau record.", "That is your new best.") : say("Annule ton dernier coup, ou recommence.", "Undo your last move, or start again.")
+    : game.cells.includes(STAR) ? say("L’étoile ! Continue aussi longtemps que tu peux.", "The star! Keep going as long as you can.")
+    : met < 4 ? say("Glisse ou appuie sur les flèches : deux pareils fusionnent.", "Swipe or use the arrows: two of a kind merge.")
+    : met < STAR ? say(`${met} Poks trouvés sur ${STAR}`, `${met} Poks found out of ${STAR}`) : say("Tu les as tous trouvés.", "You found them all.");
+  find("album").ariaLabel = say(`Déjà trouvés : ${POKS.slice(0, met).map(([name]) => name).join(", ")}`, `Found so far: ${POKS.slice(0, met).map(([name]) => name).join(", ")}`);
+  find("album").replaceChildren(
+    ...POKS.map((_, i) => {
+      const pok = drawPok(i + 1, "100%");
+      if (i >= met) pok.classList.add("unknown");
+      return pok;
+    }),
+  );
+}
+
+// ── The keyboard and the finger ──
+const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", KeyA: "left", KeyD: "right", KeyW: "up", KeyS: "down" };
+addEventListener("keydown", (event) => {
+  const side = KEYS[event.code];
+  if (!side || event.ctrlKey || event.metaKey || event.altKey) return;
+  event.preventDefault();
+  play(side);
+});
+// One slide per touch, as soon as it is clear which way it goes.
+let from = null;
+find("board").onpointerdown = (event) => {
+  if (event.target.closest("button")) return;
+  from = [event.clientX, event.clientY];
+  find("board").setPointerCapture(event.pointerId);
+};
+find("board").onpointermove = (event) => {
+  if (!from) return;
+  const [x, y] = [event.clientX - from[0], event.clientY - from[1]];
+  if (Math.max(Math.abs(x), Math.abs(y)) < 24) return;
+  from = null;
+  play(Math.abs(x) > Math.abs(y) ? (x > 0 ? "right" : "left") : y > 0 ? "down" : "up");
+};
+find("board").onpointerup = find("board").onpointercancel = () => (from = null);
+
+find("holes").append(...game.cells.map(() => document.createElement("i")));
+find("undo").textContent = say("Annuler", "Undo");
+find("again").textContent = find("retry").textContent = say("Rejouer", "New game");
+find("undo").onclick = undo;
+find("again").onclick = find("retry").onclick = restart;
+draw();
+</script>
+</body>
+</html>

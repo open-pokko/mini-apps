@@ -1,0 +1,14 @@
+{
+  "id": "flashcards",
+  "version": 1,
+  "author": "Open-Pokko",
+  "category": "learning",
+  "fr": {
+    "name": "Cartes de révision",
+    "description": "Colle ton cours, une question par ligne. Chaque carte revient juste avant que tu l’oublies, quelques minutes par jour."
+  },
+  "en": {
+    "name": "Flashcards",
+    "description": "Paste your notes, one question per line. Each card comes back right before you forget it, a few minutes a day."
+  }
+}

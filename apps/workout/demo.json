@@ -1,0 +1,133 @@
+{
+  "at": "2026-12-18T18:30",
+  "data": {
+    "unit": "kg",
+    "sessions": [
+      {
+        "at": 1793639400000,
+        "moves": [
+          { "name": "Squat", "sets": [[60, 8], [60, 8], [60, 6]] },
+          { "name": "Bench press", "sets": [[50, 8], [50, 7], [47.5, 8]] }
+        ]
+      },
+      {
+        "at": 1793898600000,
+        "moves": [
+          { "name": "Deadlift", "sets": [[85, 5], [85, 5]] },
+          { "name": "Bench press", "sets": [[50, 8], [50, 8]] },
+          { "name": "Pull-ups", "sets": [[0, 6], [0, 5]] }
+        ]
+      },
+      {
+        "at": 1794244200000,
+        "moves": [
+          { "name": "Squat", "sets": [[62.5, 8], [62.5, 8], [62.5, 6]] },
+          { "name": "Bench press", "sets": [[52.5, 8], [52.5, 7], [50.0, 8]] }
+        ]
+      },
+      {
+        "at": 1794503400000,
+        "moves": [
+          { "name": "Deadlift", "sets": [[90, 5], [90, 5]] },
+          { "name": "Bench press", "sets": [[52.5, 8], [52.5, 8]] },
+          { "name": "Pull-ups", "sets": [[0, 7], [0, 6]] }
+        ]
+      },
+      {
+        "at": 1794849000000,
+        "moves": [
+          { "name": "Squat", "sets": [[65, 8], [65, 8], [65, 6]] },
+          { "name": "Bench press", "sets": [[55, 8], [55, 7], [52.5, 8]] }
+        ]
+      },
+      {
+        "at": 1795108200000,
+        "moves": [
+          { "name": "Deadlift", "sets": [[95, 5], [95, 5]] },
+          { "name": "Bench press", "sets": [[55, 8], [55, 8]] },
+          { "name": "Pull-ups", "sets": [[0, 7], [0, 6]] }
+        ]
+      },
+      {
+        "at": 1795453800000,
+        "moves": [
+          { "name": "Squat", "sets": [[70, 8], [70, 8], [70, 6]] },
+          { "name": "Bench press", "sets": [[55, 8], [55, 7], [52.5, 8]] }
+        ]
+      },
+      {
+        "at": 1795713000000,
+        "moves": [
+          { "name": "Deadlift", "sets": [[100, 5], [100, 5]] },
+          { "name": "Bench press", "sets": [[57.5, 8], [57.5, 8]] },
+          { "name": "Pull-ups", "sets": [[0, 8], [0, 7]] }
+        ]
+      },
+      {
+        "at": 1796058600000,
+        "moves": [
+          { "name": "Squat", "sets": [[72.5, 8], [72.5, 8], [72.5, 6]] },
+          { "name": "Bench press", "sets": [[57.5, 8], [57.5, 7], [55.0, 8]] }
+        ]
+      },
+      {
+        "at": 1796317800000,
+        "moves": [
+          { "name": "Deadlift", "sets": [[105, 5], [105, 5]] },
+          { "name": "Bench press", "sets": [[60, 8], [60, 8]] },
+          { "name": "Pull-ups", "sets": [[0, 9], [0, 8]] }
+        ]
+      },
+      {
+        "at": 1796663400000,
+        "moves": [
+          { "name": "Squat", "sets": [[75, 8], [75, 8], [75, 6]] },
+          { "name": "Bench press", "sets": [[60, 8], [60, 7], [57.5, 8]] }
+        ]
+      },
+      {
+        "at": 1796922600000,
+        "moves": [
+          { "name": "Deadlift", "sets": [[110, 5], [110, 5]] },
+          { "name": "Bench press", "sets": [[60, 8], [60, 8]] },
+          { "name": "Pull-ups", "sets": [[0, 9], [0, 8]] }
+        ]
+      },
+      {
+        "at": 1797268200000,
+        "moves": [
+          { "name": "Squat", "sets": [[77.5, 8], [77.5, 8], [77.5, 6]] },
+          { "name": "Bench press", "sets": [[62.5, 8], [62.5, 7], [60.0, 8]] }
+        ]
+      },
+      {
+        "at": 1797441000000,
+        "moves": [
+          { "name": "Deadlift", "sets": [[115, 5], [115, 5]] },
+          { "name": "Bench press", "sets": [[62.5, 8], [62.5, 8]] },
+          { "name": "Pull-ups", "sets": [[0, 10], [0, 9]] }
+        ]
+      }
+    ]
+  },
+  "try": [
+    [
+      "click",
+      "#start"
+    ],
+    [
+      "type",
+      "#name",
+      "Hip thrust"
+    ],
+    [
+      "click",
+      "#add"
+    ],
+    [
+      "click",
+      "#finish"
+    ]
+  ],
+  "keeps": "Hip thrust"
+}

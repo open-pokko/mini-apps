@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-18T18:30",
+  "data": {
+    "current": 0,
+    "groups": [
+      {
+        "name": "Weekend in Lisbon",
+        "currency": "EUR",
+        "people": ["Léa", "Tom", "Inès", "Sam"],
+        "costs": [
+          { "what": "Flat, 3 nights", "cents": 38400, "by": "Léa", "for": ["Léa", "Tom", "Inès", "Sam"], "at": 1797066000000 },
+          { "what": "Train from the airport", "cents": 2280, "by": "Tom", "for": ["Léa", "Tom", "Inès", "Sam"], "at": 1797166800000 },
+          { "what": "Dinner in Alfama", "cents": 9640, "by": "Inès", "for": ["Léa", "Tom", "Inès", "Sam"], "at": 1797192000000 },
+          { "what": "Museum", "cents": 3000, "by": "Sam", "for": ["Léa", "Sam"], "at": 1797242400000 },
+          { "what": "Groceries", "cents": 4215, "by": "Tom", "for": ["Léa", "Tom", "Inès", "Sam"], "at": 1797267600000 },
+          { "what": "Surf lesson", "cents": 7000, "by": "Tom", "for": ["Tom", "Inès"], "at": 1797321600000 },
+          { "what": "Pastéis, so many", "cents": 1860, "by": "Sam", "for": ["Léa", "Tom", "Inès", "Sam"], "at": 1797433200000 }
+        ]
+      },
+      {
+        "name": "The flat",
+        "currency": "EUR",
+        "people": ["Léa", "Max"],
+        "costs": []
+      }
+    ]
+  },
+  "try": [
+    [
+      "type",
+      "#people",
+      "Ana, Bob"
+    ],
+    [
+      "click",
+      "#create"
+    ],
+    [
+      "click",
+      "#new"
+    ],
+    [
+      "type",
+      "#amount",
+      "12.50"
+    ],
+    [
+      "type",
+      "#what",
+      "Pizza night"
+    ],
+    [
+      "click",
+      "#save"
+    ]
+  ],
+  "keeps": "Pizza night"
+}

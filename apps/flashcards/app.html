@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Flashcards</title>
+<style>
+  :root { --page: #FFFFFF; --card: #F4F4F5; --line: #E4E4E7; --ink: #0A0A0A; --soft: #5F5F68; --accent: #A78BFA; --dark: #0B0B0D; }
+  @media (prefers-color-scheme: dark) { :root { --page: #1A1A1C; --card: #26262A; --line: #3A3A40; --ink: #F4F4F5; --soft: #A1A1AA; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 16px/1.45 Geist, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .top { display: flex; align-items: flex-start; gap: 12px; }
+  .top > div { flex: 1; min-width: 0; }
+  h1 { font-size: 32px; line-height: 1.05; letter-spacing: -0.04em; overflow-wrap: anywhere; text-wrap: balance; }
+  .under { margin-top: 6px; color: var(--soft); }
+  .quiet { flex: none; height: 40px; padding: 0 14px; border-radius: 99px; background: var(--card); font-weight: 600; font-size: 14px; }
+  .main { width: 100%; height: 56px; margin-top: 20px; border-radius: 18px; background: var(--accent); color: var(--dark); font-size: 17px; font-weight: 650; transition: transform .15s; }
+  .main:active { transform: scale(.98); }
+  .plain { width: 100%; height: 52px; margin-top: 10px; border-radius: 18px; border: 1px solid var(--line); font-weight: 600; }
+
+  ul { display: grid; gap: 10px; margin-top: 24px; padding: 0; list-style: none; }
+  .deck { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; width: 100%; padding: 18px; border-radius: 22px; background: var(--card); text-align: left; }
+  .deck b { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .deck small { font-size: 14px; color: var(--soft); }
+  .due { min-width: 34px; height: 30px; padding: 0 10px; border-radius: 99px; background: var(--accent); color: var(--dark); font-weight: 650; line-height: 30px; text-align: center; font-variant-numeric: tabular-nums; }
+  .due.none { background: none; color: var(--soft); }
+  /* How well a deck is known: one segment per step of memory. */
+  .known { grid-column: 1 / -1; display: flex; gap: 3px; height: 8px; margin-top: 8px; }
+  .known i { min-width: 4px; border-radius: 4px; background: var(--accent); }
+  .known i:first-child { background: var(--line); }
+
+  /* The card. It turns over, or simply changes if you asked for less motion. */
+  .stage { margin-top: 20px; perspective: 1400px; }
+  .flip { position: relative; display: grid; width: 100%; padding: 0; min-height: min(380px, 52vh); border-radius: 28px; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, 1.2, .4, 1); }
+  .flip.over { transform: rotateY(180deg); }
+  .face { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 24px; border-radius: 28px; background: var(--card); backface-visibility: hidden; -webkit-backface-visibility: hidden; text-align: center; }
+  .face.back { transform: rotateY(180deg); background: var(--accent); color: var(--dark); }
+  .face p { font-size: clamp(22px, 6vw, 30px); line-height: 1.2; font-weight: 650; letter-spacing: -0.03em; overflow-wrap: anywhere; white-space: pre-line; }
+  .face small { font-size: 14px; color: var(--soft); }
+  .face.back small { color: var(--dark); }
+  .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .answers button { min-height: 64px; padding: 8px 4px; border-radius: 18px; background: var(--card); font-weight: 650; }
+  .answers small { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
+  .progress { height: 8px; margin-top: 18px; border-radius: 99px; background: var(--card); overflow: hidden; }
+  .progress i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .3s; }
+
+  form { display: grid; gap: 18px; margin-top: 24px; }
+  label { display: grid; gap: 8px; font-weight: 600; font-size: 15px; }
+  form input, textarea { width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--page); font-weight: 400; font-size: 16px; }
+  textarea { min-height: 240px; line-height: 1.6; resize: vertical; }
+  .note { font-weight: 400; font-size: 14px; color: var(--soft); }
+  form .main { margin-top: 0; }
+  form .quiet { height: 44px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="main"></main>
+
+<script>
+const french = navigator.language.startsWith("fr");
+const say = (fr, en) => (french ? fr : en);
+document.documentElement.lang = say("fr", "en");
+
+// ── What we keep ──
+// decks: [{ name, cards: [{ q, a, step, due }] }]. A card climbs the steps as you remember it, and each step waits longer.
+const decks = JSON.parse(localStorage.getItem("decks") ?? "[]");
+const save = () => localStorage.setItem("decks", JSON.stringify(decks));
+const DAY = 86_400_000;
+const WAITS = [0, 1, 3, 7, 16, 35, 90]; // days
+const midnight = () => new Date().setHours(0, 0, 0, 0);
+const isDue = (card) => card.due <= Date.now();
+
+const SAMPLE = french
+  ? { name: "Capitales du monde", cards: "Australie = Canberra\nCanada = Ottawa\nBrésil = Brasilia\nTurquie = Ankara\nMaroc = Rabat\nSuisse = Berne\nNouvelle-Zélande = Wellington\nVietnam = Hanoï\nSénégal = Dakar\nPakistan = Islamabad" }
+  : { name: "World capitals", cards: "Australia = Canberra\nCanada = Ottawa\nBrazil = Brasília\nTurkey = Ankara\nMorocco = Rabat\nSwitzerland = Bern\nNew Zealand = Wellington\nVietnam = Hanoi\nSenegal = Dakar\nPakistan = Islamabad" };
+
+// One card per line: “question = answer”. A tab works too, which is what a spreadsheet pastes.
+function parse(text, old = []) {
+  const known = new Map(old.map((card) => [card.q, card]));
+  return text.split("\n").flatMap((line) => {
+    const cut = /^(.+?)\s*(?:\t|\s=\s?|=)\s*(.+)$/.exec(line.trim());
+    if (!cut) return [];
+    const [, q, a] = cut;
+    // A card you already know keeps its place, even if you fix its answer.
+    return [{ q, a, step: known.get(q)?.step ?? 0, due: known.get(q)?.due ?? 0 }];
+  });
+}
+const write = (cards) => cards.map(({ q, a }) => `${q} = ${a}`).join("\n");
+
+// ── The screens ──
+const main = document.getElementById("main");
+// Text stays text: nothing typed here can become code.
+function el(tag, props = {}, ...inside) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) key in node ? (node[key] = value) : node.setAttribute(key, value);
+  node.append(...inside.filter((part) => part !== null && part !== undefined && part !== false));
+  return node;
+}
+let keys = {}; // what the keyboard does on this screen
+const show = (...parts) => {
+  main.replaceChildren(...parts.filter(Boolean));
+  scrollTo(0, 0);
+};
+
+function home() {
+  keys = {};
+  const due = decks.reduce((sum, deck) => sum + deck.cards.filter(isDue).length, 0);
+  show(
+    el("div", {}, el("h1", {}, !decks.length ? say("Apprends, pour de bon", "Learn it for good") : due ? say(`${due} carte${due > 1 ? "s" : ""} à revoir`, `${due} card${due > 1 ? "s" : ""} to review`) : say("Tout est su pour aujourd’hui", "All done for today")),
+      el("p", { className: "under" }, !decks.length ? say("Écris tes questions, réponds de tête. Ce que tu sais revient de moins en moins souvent.", "Write your questions, answer from memory. What you know comes back less and less often.") : due ? say("Quelques minutes suffisent.", "A few minutes is all it takes.") : say(`Prochaine carte ${next()}.`, `Next card ${next()}.`))),
+    due > 0 && el("button", { className: "main", id: "study", onclick: () => study(decks) }, say("Réviser", "Review")),
+    decks.length > 0 && el("ul", {}, ...decks.map((deck) => el("li", {}, tile(deck)))),
+    el("button", { className: decks.length ? "plain" : "main", id: "new", onclick: () => edit() }, say("Nouveau paquet", "New deck")),
+    !decks.length && el("button", { className: "plain", onclick: () => (decks.push({ name: SAMPLE.name, cards: parse(SAMPLE.cards) }), save(), home()) }, say("Essayer avec les capitales", "Try it with world capitals")),
+  );
+}
+function next() {
+  const days = Math.round((Math.min(...decks.flatMap((d) => d.cards.map((c) => c.due))) - midnight()) / DAY);
+  return new Intl.RelativeTimeFormat(navigator.language, { numeric: "auto" }).format(days, "day");
+}
+function tile(deck) {
+  const due = deck.cards.filter(isDue).length;
+  const steps = WAITS.map((_, step) => deck.cards.filter((c) => c.step === step).length);
+  const known = deck.cards.filter((c) => c.step >= 3).length;
+  return el("button", { className: "deck", onclick: () => open(deck) },
+    el("b", {}, deck.name),
+    el("span", { className: due ? "due" : "due none", ariaLabel: say(`${due} à revoir`, `${due} to review`) }, due || "✓"),
+    el("small", {}, say(`${deck.cards.length} cartes, ${known} bien connues`, `${deck.cards.length} cards, ${known} well known`)),
+    el("span", { className: "known", ariaHidden: "true" }, ...steps.map((count, i) => (count || !i) && el("i", { style: `flex:${count};opacity:${i ? 0.4 + i * 0.1 : 1}` }))));
+}
+function open(deck) {
+  keys = {};
+  const due = deck.cards.filter(isDue).length;
+  show(
+    el("div", { className: "top" }, el("div", {}, el("h1", {}, deck.name), el("p", { className: "under" }, say(`${deck.cards.length} cartes, ${due} à revoir`, `${deck.cards.length} cards, ${due} to review`))), el("button", { className: "quiet", onclick: home }, say("Retour", "Back"))),
+    el("button", { className: "main", id: "study", onclick: () => study([deck], !due) }, due ? say("Réviser", "Review") : say("Réviser quand même", "Review anyway")),
+    el("button", { className: "plain", onclick: () => edit(deck) }, say("Changer les cartes", "Edit the cards")),
+    el("ul", {}, ...deck.cards.map((c) => el("li", { className: "deck" }, el("b", {}, c.q), el("small", {}, c.a)))),
+  );
+}
+
+// ── Review ──
+function study(from, all = false) {
+  const queue = from.flatMap((deck) => deck.cards.filter((c) => all || isDue(c)));
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [queue[i], queue[j]] = [queue[j], queue[i]];
+  }
+  const total = queue.length;
+  let good = 0;
+  const step = () => {
+    const card = queue[0];
+    if (!card) return finish(total, good);
+    const back = from.length === 1 ? () => open(from[0]) : home;
+    const flip = el("button", { className: "flip", id: "card", ariaLive: "polite" },
+      el("span", { className: "face" }, el("p", {}, card.q), el("small", {}, say("Touche pour voir la réponse", "Tap to see the answer"))),
+      el("span", { className: "face back", ariaHidden: "true" }, el("p", {}, card.a), el("small", {}, card.q)));
+    // The three answers, and when the card would come back.
+    const wait = (days) => (days ? say(`dans ${days} j`, `in ${days} d`) : say("tout de suite", "right away"));
+    const up = (n) => Math.min(WAITS.length - 1, card.step + n);
+    const answer = (to) => () => {
+      card.step = to;
+      card.due = to ? midnight() + WAITS[to] * DAY : 0;
+      queue.shift();
+      // Missed: it comes back a little later, in this same review.
+      if (to) good++;
+      else queue.splice(Math.min(3, queue.length), 0, card);
+      save();
+      step();
+    };
+    const again = answer(0);
+    const right = answer(up(1));
+    const easy = answer(up(2));
+    const answers = el("div", { className: "answers", hidden: true },
+      el("button", { onclick: again }, say("Raté", "Missed"), el("small", {}, wait(0))),
+      el("button", { id: "right", onclick: right }, say("Su", "Got it"), el("small", {}, wait(WAITS[up(1)]))),
+      el("button", { onclick: easy }, say("Facile", "Easy"), el("small", {}, wait(WAITS[up(2)]))));
+    const turn = () => {
+      const over = flip.classList.toggle("over");
+      flip.firstChild.ariaHidden = over;
+      flip.lastChild.ariaHidden = !over;
+      answers.hidden = false;
+      keys = { " ": right, 1: again, 2: right, 3: easy };
+    };
+    flip.onclick = turn;
+    keys = { " ": turn };
+    show(
+      el("div", { className: "top" }, el("div", { className: "progress", style: "align-self:center;margin:0", role: "progressbar", ariaValueNow: total - queue.length, ariaValueMax: total, ariaLabel: say("Avancement", "Progress") }, el("i", { style: `width:${(100 * (total - queue.length)) / total}%` })), el("button", { className: "quiet", onclick: back }, say("Arrêter", "Stop"))),
+      el("div", { className: "stage" }, flip),
+      answers,
+    );
+  };
+  step();
+}
+function finish(total, good) {
+  keys = {};
+  show(
+    el("h1", {}, say("C’est fait !", "Done!")),
+    el("p", { className: "under" }, say(`${total} carte${total > 1 ? "s" : ""} revue${total > 1 ? "s" : ""}. Elles reviendront au bon moment.`, `${total} card${total > 1 ? "s" : ""} reviewed. They’ll come back at the right time.`)),
+    el("button", { className: "main", id: "home", onclick: home }, say("Retour aux paquets", "Back to the decks")),
+  );
+}
+
+// ── Writing the cards ──
+function edit(deck = null) {
+  keys = {};
+  const name = el("input", { id: "name", maxLength: 60, autocomplete: "off", value: deck?.name ?? "", placeholder: say("Vocabulaire, chapitre 4", "Vocabulary, chapter 4") });
+  const cards = el("textarea", { id: "cards", spellcheck: false, value: deck ? write(deck.cards) : "", placeholder: say("le chat = the cat\nle chien = the dog", "the cat = el gato\nthe dog = el perro") });
+  const note = el("span", { className: "note", role: "status" });
+  const count = () => {
+    const n = parse(cards.value).length;
+    note.textContent = n ? say(`${n} carte${n > 1 ? "s" : ""}`, `${n} card${n > 1 ? "s" : ""}`) : say("Une carte par ligne : question = réponse", "One card per line: question = answer");
+  };
+  cards.oninput = count;
+  const done = (event) => {
+    event.preventDefault();
+    const list = parse(cards.value, deck?.cards);
+    if (!list.length) return cards.focus();
+    const next = { name: name.value.trim() || say("Mes cartes", "My cards"), cards: list };
+    deck ? Object.assign(deck, next) : decks.push(next);
+    save();
+    home();
+  };
+  const remove = () => confirm(say(`Supprimer « ${deck.name} » ?`, `Delete “${deck.name}”?`)) && (decks.splice(decks.indexOf(deck), 1), save(), home());
+  show(
+    el("div", { className: "top" }, el("div", {}, el("h1", {}, deck ? say("Changer les cartes", "Edit the cards") : say("Un nouveau paquet", "A new deck"))), el("button", { className: "quiet", onclick: () => (deck ? open(deck) : home()) }, say("Retour", "Back"))),
+    el("form", { onsubmit: done },
+      el("label", {}, say("Nom", "Name"), name),
+      el("label", {}, say("Cartes", "Cards"), cards, note),
+      el("button", { className: "main", id: "save" }, say("Enregistrer", "Save")),
+      deck && el("button", { type: "button", className: "quiet", onclick: remove }, say("Supprimer ce paquet", "Delete this deck"))),
+  );
+  count();
+}
+
+// Space turns the card, then 1, 2 or 3 to answer.
+addEventListener("keydown", (event) => {
+  if (!keys[event.key] || event.target.closest("input, textarea") || (event.target.closest("button") && event.key === " " && !event.target.closest("#card"))) return;
+  event.preventDefault();
+  keys[event.key]();
+});
+home();
+</script>
+</body>
+</html>
