@@ -37,7 +37,7 @@ const WORDS = {
     stopped: "This app misbehaved, so it was stopped.",
     cancel: "Cancel",
     categories: { health: "Health", focus: "Work", home: "Home", money: "Money", learning: "Learning", games: "Games", tools: "Tools" },
-    footer: "MIT licensed · made by its contributors",
+    footer: "MITNC-1.0 licensed · made by its contributors",
   },
   fr: {
     title: "Des petites apps pour ton Pokko",
@@ -69,7 +69,7 @@ const WORDS = {
     stopped: "Cette app se comportait mal : elle a été arrêtée.",
     cancel: "Annuler",
     categories: { health: "Santé", focus: "Travail", home: "Maison", money: "Argent", learning: "Apprendre", games: "Jeux", tools: "Outils" },
-    footer: "Licence MIT · fait par ses contributeurs",
+    footer: "Licence MITNC-1.0 · fait par ses contributeurs",
   },
 };
 

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-18181c?style=flat-square&labelColor=35353b" alt="MIT license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-18181c?style=flat-square&labelColor=35353b" alt="MITNC-1.0 license"></a>
   <img src="https://img.shields.io/badge/Node-24-18181c?style=flat-square&labelColor=35353b" alt="Node 24">
   <img src="https://img.shields.io/badge/signed-Ed25519-18181c?style=flat-square&labelColor=35353b" alt="Signed with Ed25519">
   <img src="https://img.shields.io/badge/status-early-18181c?style=flat-square&labelColor=35353b" alt="Early stage">
@@ -74,4 +74,4 @@ Already made one in your Pokko? *Propose to the catalogue*, in its menu, gives y
 
 For a team or a school: fork this repository, make your own key ([how](docs/maintaining.md#the-key)), and point your Open-Pokko at it with `POKKO_APPS_URL` and `POKKO_APPS_KEY`. Your catalogue is shown as yours, never as ours.
 
-MIT license.
+[MITNC-1.0](LICENSE): MIT-style terms for everyone except Anthropic, PBC. It is source-available, not an OSI-approved open source license. Third-party code keeps its own license, and versions published before this change stay under MIT.

@@ -2,7 +2,7 @@
   "name": "open-pokko-mini-apps",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": { "node": ">=24" },
   "scripts": {
     "new": "node scripts/new.ts",

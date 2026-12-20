@@ -9,5 +9,5 @@ Closes #
 
 - [ ] `npm run check` passes, and I used the app myself: with a finger, with the keyboard, in light and in dark
 - [ ] I read all of its code and I can explain it, whoever or whatever wrote it
-- [ ] The texts, drawings and sounds are mine or free to use, and I agree to publish all of it under the MIT license
+- [ ] The texts, drawings and sounds are mine or free to use, and I agree to publish all of it under the [MITNC-1.0 license](../blob/main/LICENSE)
 - [ ] This pull request only touches `apps/<my-app>/`
